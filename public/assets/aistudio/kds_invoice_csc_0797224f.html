@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1e1b4b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="KDS INVOICE">
+    <title>KDS INVOICE - ક્રીષ્ના ડીઝીટલ ફોટો સ્ટુડીયો એન્ડ સી.એસ.સી. સેન્ટર</title>
+    
+    <!-- Google Fonts for Crisp Gujarati & English Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- html2pdf.js for Direct PDF Download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <!-- SheetJS (xlsx) for Google Sheets & Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Gujarati"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        royal: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#1e1b4b',
+                        },
+                        saffron: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans Gujarati', 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Invoice A4 Styling */
+        .invoice-paper {
+            background: #ffffff;
+            width: 100%;
+            max-width: 100%;
+            min-height: 245mm;
+            margin: 0 auto;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.12);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .invoice-inner-border {
+            border: 2px solid #1e1b4b;
+            margin: 6px;
+            padding: 10px 12px;
+            min-height: calc(245mm - 12px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background-image: radial-gradient(#e2e8f0 0.6px, transparent 0.6px);
+            background-size: 16px 16px;
+            background-color: #ffffff;
+        }
+
+        /* Clean Strict A4 Print Styles */
+        @page {
+            size: A4 portrait;
+            margin: 6mm;
+        }
+
+        @media print {
+            html, body {
+                width: 198mm !important;
+                max-width: 198mm !important;
+                background: #ffffff !important;
+                margin: 0 auto !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+            .no-print,
+            #portal-header,
+            #portal-footer,
+            #floating-restore-nav,
+            #auth-gate-modal {
+                display: none !important;
+            }
+            main {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #view-create {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #print-area-wrapper {
+                width: 196mm !important;
+                max-width: 196mm !important;
+                margin: 0 auto !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+            }
+            .invoice-paper {
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                width: 196mm !important;
+                max-width: 196mm !important;
+                min-height: 278mm !important;
+                max-height: 282mm !important;
+                margin: 0 auto !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            .invoice-inner-border {
+                margin: 0 !important;
+                padding: 9px 11px !important;
+                border: 2px solid #1e1b4b !important;
+                min-height: 276mm !important;
+                max-height: 280mm !important;
+                box-sizing: border-box !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Admin Username / Gmail & Password Login Gate Modal -->
+    <div id="auth-gate-modal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-indigo-100">
+            <div class="text-center mb-6">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-royal-900 to-indigo-700 text-amber-300 flex items-center justify-center text-2xl mx-auto shadow-lg mb-3">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <span class="inline-block bg-amber-100 text-amber-900 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full tracking-wider uppercase mb-1">KDS INVOICE APP</span>
+                <h2 class="text-lg font-extrabold text-royal-900">ક્રીષ્ના ડીઝીટલ ફોટો સ્ટુડીયો & CSC સેન્ટર</h2>
+                <p class="text-xs text-slate-500 mt-1">પોર્ટલ એક્સેસ કરવા માટે <strong>Admin Username</strong> અથવા <strong>Gmail</strong> અને <strong>પાસવર્ડ</strong> થી લોગિન કરો</p>
+            </div>
+
+            <form onsubmit="handlePortalLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">યુઝરનેમ (Username) અથવા Gmail ID</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user-shield text-royal-700 absolute left-3.5 top-3 text-sm"></i>
+                        <input type="text" id="login-gmail" required placeholder="mukeshdamor અથવા example@gmail.com" class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-royal-600 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">પાસવર્ડ (Password)</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock text-slate-400 absolute left-3.5 top-3 text-sm"></i>
+                        <input type="password" id="login-password" required placeholder="તમારો પાસવર્ડ નાખો" class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-royal-600 outline-none">
+                    </div>
+                </div>
+
+                <div id="login-error-box" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs font-semibold px-3 py-2 rounded-xl"></div>
+
+                <button type="submit" class="w-full bg-gradient-to-r from-royal-900 to-indigo-800 hover:from-royal-800 hover:to-indigo-700 text-white font-bold py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket text-amber-300"></i> KDS INVOICE લોગિન કરો
+                </button>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-slate-100 text-[11px] text-slate-500 bg-slate-50 p-3 rounded-xl space-y-1">
+                <p class="font-bold text-slate-700"><i class="fa-solid fa-key text-amber-600 mr-1"></i>સુરક્ષિત એડમિન લોગિન:</p>
+                <p>એડમિન યુઝરનેમ અને પાસવર્ડ વડે લોગિન કરો. નવા યુઝર બનાવવા માટે એડમિન પેનલમાં <strong>સિક્રેટ કોડ</strong> જરૂરી રહેશે.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+                <h3 id="confirm-title" class="text-lg font-bold text-slate-900">ખાતરી કરો</h3>
+            </div>
+            <p id="confirm-message" class="text-slate-600 text-sm mb-6 leading-relaxed"></p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">રદ કરો (Cancel)</button>
+                <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-red-600 text-white font-semibold text-sm hover:bg-red-700 transition shadow-sm">હા, આગળ વધો</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header id="portal-header" class="bg-gradient-to-r from-royal-900 via-royal-800 to-indigo-900 text-white shadow-lg sticky top-0 z-40 no-print transition-all">
+        <div class="max-w-7xl mx-auto px-4 py-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- Brand Logo & Title -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-royal-900 shadow-md shrink-0">
+                        <i class="fa-solid fa-camera-retro text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="bg-amber-400 text-royal-900 text-[10px] font-extrabold px-2 py-0.5 rounded-md">KDS INVOICE</span>
+                            <h1 id="nav-shop-name" class="font-bold text-base sm:text-lg leading-tight text-amber-300">
+                                ક્રીષ્ના ડીઝીટલ ફોટો સ્ટુડીયો એન્ડ સી.એસ.સી. સેન્ટર
+                            </h1>
+                        </div>
+                        <p class="text-xs text-indigo-200 flex items-center gap-2 mt-0.5">
+                            <span><i class="fa-solid fa-file-invoice mr-1"></i>ઓનલાઇન બિલિંગ એપ</span>
+                            <span id="cloud-status-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>ઓટો-સેવ સક્રિય
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Active Operator Selector & Quick Actions -->
+                <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                    <button id="install-kds-app-btn" onclick="installKDSApp()" class="hidden bg-amber-400 hover:bg-amber-300 text-royal-900 px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow transition cursor-pointer" title="KDS INVOICE એપ ઇન્સ્ટોલ કરો">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                        <span>Install KDS App</span>
+                    </button>
+
+                    <div class="flex items-center bg-white/10 border border-white/20 rounded-xl px-3 py-1.5 text-xs">
+                        <i class="fa-solid fa-user-check text-amber-400 mr-2"></i>
+                        <div class="leading-tight">
+                            <span id="logged-in-user-name" class="font-bold text-white block">ઓપરેટર</span>
+                            <span id="logged-in-user-gmail" class="text-[10px] text-indigo-200 block">mukeshdamor</span>
+                        </div>
+                    </div>
+
+                    <button onclick="exportToExcel(false)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer" title="Google Sheet બેકઅપ ડાઉનલોડ કરો">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span class="hidden md:inline">Google Sheet બેકઅપ</span>
+                    </button>
+
+                    <button onclick="logoutPortal()" class="bg-red-600/90 hover:bg-red-600 text-white px-2.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 shadow transition cursor-pointer" title="લોગઆઉટ કરો">
+                        <i class="fa-solid fa-power-off"></i>
+                        <span class="hidden sm:inline">લોગઆઉટ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex gap-2 mt-3 pt-2 border-t border-white/15 overflow-x-auto pb-1">
+                <button onclick="switchTab('create')" id="tab-btn-create" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition whitespace-nowrap bg-amber-500 text-royal-900 shadow">
+                    <i class="fa-solid fa-plus-circle"></i> નવું બિલ બનાવો (Create Bill)
+                </button>
+                <button onclick="switchTab('history')" id="tab-btn-history" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap text-indigo-100 hover:bg-white/10">
+                    <i class="fa-solid fa-folder-open"></i> સેવ કરેલા બિલ (<span id="saved-bills-count">0</span>)
+                </button>
+                <button onclick="switchTab('admin')" id="tab-btn-admin" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap text-indigo-100 hover:bg-white/10">
+                    <i class="fa-solid fa-sliders"></i> એડમિન પેનલ & ઓપરેટર
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Floating Quick-Access Button (Shown when Portal Header is Hidden) -->
+    <div id="floating-restore-nav" class="fixed top-3 right-3 z-50 hidden no-print flex items-center gap-2 bg-royal-900/95 text-white px-3.5 py-2 rounded-full shadow-xl border border-amber-400/50 backdrop-blur-sm">
+        <button type="button" onclick="togglePortalHeaderFromFloating()" class="text-xs font-bold text-amber-300 hover:text-amber-200 flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-eye"></i> હેડર બતાવો
+        </button>
+        <span class="text-white/30">|</span>
+        <button type="button" onclick="openAdminFromFloating()" class="text-xs font-semibold text-white hover:text-indigo-200 flex items-center gap-1 cursor-pointer">
+            <i class="fa-solid fa-sliders"></i> એડમિન
+        </button>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: CREATE / EDIT BILL + LIVE INVOICE PREVIEW          -->
+        <!-- ========================================================= -->
+        <section id="view-create" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            
+            <!-- Left Side: Bill Data Entry Form (Wider 7 Columns) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 no-print">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                    <div>
+                        <h2 id="form-mode-title" class="text-lg font-bold text-royal-900 flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square text-amber-600"></i> બિલની વિગત ભરો
+                        </h2>
+                        <p class="text-xs text-slate-500">વિગત લખતા જ બાજુમાં બિલ તૈયાર થશે</p>
+                    </div>
+                    <button onclick="resetBillForm(true)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1">
+                        <i class="fa-solid fa-rotate-right"></i> નવું બિલ
+                    </button>
+                </div>
+
+                <!-- Editing Alert Banner -->
+                <div id="editing-banner" class="hidden mb-4 bg-amber-50 border border-amber-300 text-amber-900 px-3 py-2 rounded-xl text-xs flex items-center justify-between">
+                    <span><i class="fa-solid fa-pen mr-1.5"></i>તમે જૂનું બિલ <strong>#<span id="editing-bill-label"></span></strong> એડિટ કરી રહ્યા છો.</span>
+                    <button onclick="resetBillForm(true)" class="underline font-bold ml-2">રદ કરો</button>
+                </div>
+
+                <!-- Bill Meta Grid -->
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">બિલ નંબર (Bill No)</label>
+                        <input type="text" id="input-bill-no" oninput="syncLiveInvoice()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-royal-900 focus:ring-2 focus:ring-royal-600 focus:border-royal-600 outline-none bg-slate-50">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">તારીખ (Date)</label>
+                        <input type="date" id="input-bill-date" oninput="syncLiveInvoice()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-royal-600 outline-none">
+                    </div>
+                </div>
+
+                <!-- Customer Details -->
+                <div class="space-y-3 mb-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-royal-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-user text-amber-600"></i> ગ્રાહકની માહિતી
+                    </h3>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ગ્રાહકનું પૂરું નામ *</label>
+                        <input type="text" id="input-cust-name" oninput="syncLiveInvoice()" placeholder="દા.ત. પટેલ રમેશભાઈ" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-royal-600 outline-none">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">મોબાઈલ નંબર</label>
+                            <input type="tel" id="input-cust-mobile" oninput="syncLiveInvoice()" placeholder="98765 XXXXX" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-royal-600 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">ગામ / સરનામું</label>
+                            <input type="text" id="input-cust-address" oninput="syncLiveInvoice()" placeholder="દા.ત. મેઘરજ" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-royal-600 outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">પ્રસંગ / કામનો પ્રકાર <span class="text-[10px] text-slate-400">(ફક્ત પોર્ટલ રેકોર્ડ માટે)</span></label>
+                            <input type="text" id="input-event-type" oninput="syncLiveInvoice()" placeholder="લગ્ન પ્રસંગ / CSC કામ / ભાડે" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-royal-600 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">બિલ બનાવનાર ઓપરેટર <span class="text-[10px] text-slate-400">(ફક્ત પોર્ટલ રેકોર્ડ માટે)</span></label>
+                            <input type="text" id="input-bill-operator" readonly class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 text-sm font-bold text-royal-900 outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">નોંધ / રિમાર્ક્સ (Notes - Google Sheet માટે)</label>
+                        <input type="text" id="input-bill-notes" oninput="syncLiveInvoice()" placeholder="દા.ત. આલ્બમ ડિલિવરી તારીખ અથવા ખાસ સૂચના..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-royal-600 outline-none">
+                    </div>
+                </div>
+
+                <!-- Dynamic Line Items -->
+                <div class="mb-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-royal-800">કામ / સેવાની વિગતો</h3>
+                        <button type="button" onclick="addLineItem()" class="text-xs bg-royal-800 hover:bg-royal-700 text-white px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 transition">
+                            <i class="fa-solid fa-plus"></i> નવી લાઈન
+                        </button>
+                    </div>
+                    <div id="line-items-container" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                        <!-- Line items injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Payment & Totals Box -->
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3 mb-4">
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">ડિસ્કાઉન્ટ (₹)</label>
+                            <input type="number" id="input-discount" value="0" min="0" oninput="syncLiveInvoice()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-right focus:ring-2 focus:ring-royal-600 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-emerald-700 mb-1">જમા / એડવાન્સ (₹)</label>
+                            <input type="number" id="input-advance" value="0" min="0" oninput="syncLiveInvoice()" class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50/50 text-sm font-bold text-emerald-800 text-right focus:ring-2 focus:ring-emerald-600 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">ચુકવણી રીત</label>
+                            <select id="input-payment-mode" onchange="syncLiveInvoice()" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-royal-600 outline-none">
+                                <option value="રોકડ (Cash)">રોકડ (Cash)</option>
+                                <option value="UPI / ઓનલાઈન">UPI / ઓનલાઈન</option>
+                                <option value="બેંક ટ્રાન્સફર (Bank)">બેંક ટ્રાન્સફર</option>
+                                <option value="બાકી (Credit)">બાકી (Credit)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-200 flex justify-between items-center text-sm">
+                        <span class="font-bold text-slate-700">કુલ રકમ: <span id="form-grand-total" class="text-royal-900 font-extrabold">₹0</span></span>
+                        <span class="font-bold text-red-600">બાકી રકમ: <span id="form-balance-due" class="font-extrabold">₹0</span></span>
+                    </div>
+                </div>
+
+                <!-- Primary Action Buttons -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <button type="button" onclick="saveCurrentBill()" class="col-span-2 sm:col-span-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-floppy-disk"></i> સેવ કરો
+                    </button>
+                    <button type="button" onclick="downloadInvoicePDF()" class="bg-royal-800 hover:bg-royal-900 text-white font-bold py-2.5 px-3 rounded-xl shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-file-pdf text-amber-400"></i> PDF ડાઉનલોડ
+                    </button>
+                    <button type="button" onclick="printInvoice()" class="bg-amber-500 hover:bg-amber-600 text-royal-900 font-bold py-2.5 px-3 rounded-xl shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-print"></i> પ્રિન્ટ (Print)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Side: Live Compact A4 Invoice Preview (5 Columns) -->
+            <div class="lg:col-span-5 flex flex-col items-center">
+                <div class="w-full flex items-center justify-between mb-2 px-1 no-print">
+                    <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5">
+                        <i class="fa-solid fa-eye text-royal-700"></i> લાઈવ બિલ પ્રિવ્યુ
+                    </span>
+                    <span class="text-[11px] text-slate-500">પ્રિન્ટ / PDF માં પૂરું A4 બિલ નીકળશે</span>
+                </div>
+
+                <div id="print-area-wrapper" class="w-full">
+                    <div id="invoice-capture-area" class="invoice-paper">
+                        <div class="invoice-inner-border">
+                            
+                            <!-- TOP SECTION: HEADER + SERVICES + CUSTOMER -->
+                            <div>
+                                <!-- Top Auspicious Header -->
+                                <div class="flex justify-between items-center text-[11px] font-bold text-amber-700 border-b border-amber-200 pb-1 mb-2">
+                                    <span>|| શ્રી ગણેશાય નમઃ ||</span>
+                                    <span class="bg-royal-900 text-amber-300 px-3 py-0.5 rounded-full text-[10px] tracking-wide uppercase">ઇન્વોઇસ / કેશ મેમો</span>
+                                    <span>|| જય શ્રી કૃષ્ણ ||</span>
+                                </div>
+
+                                <!-- Shop Title & Contact -->
+                                <div class="text-center mb-2.5">
+                                    <h1 id="inv-shop-name" class="text-xl sm:text-2xl font-extrabold text-royal-900 tracking-tight leading-snug">
+                                        ક્રીષ્ના ડીઝીટલ ફોટો સ્ટુડીયો એન્ડ સી.એસ.સી. સેન્ટર
+                                    </h1>
+                                    <p id="inv-shop-address" class="text-xs font-semibold text-slate-700 mt-0.5">
+                                        <i class="fa-solid fa-location-dot text-red-600 mr-1"></i>મુ. બેલ્યો ડચકા બસ સ્ટેન્ડ, તા: મેઘરજ, જી. અરવલ્લી
+                                    </p>
+                                    <div class="flex flex-wrap justify-center gap-x-5 gap-y-1 mt-1.5 text-xs font-bold text-royal-900 bg-indigo-50/90 py-1 px-3 rounded-lg border border-indigo-100">
+                                        <span><i class="fa-solid fa-phone text-emerald-700 mr-1"></i>જીતેન્દ્રભાઈ (Jitendrabhai): <span id="inv-mobile-1">9409411473</span></span>
+                                        <span class="text-slate-300">|</span>
+                                        <span><i class="fa-solid fa-phone text-emerald-700 mr-1"></i>મુકેશભાઈ (Mukeshbhai): <span id="inv-mobile-2">9510564221</span></span>
+                                    </div>
+                                </div>
+
+                                <!-- Services Banner Box -->
+                                <div class="bg-gradient-to-r from-amber-50 via-orange-50/70 to-amber-50 border border-amber-300/80 border-l-4 border-l-amber-600 rounded-lg p-2.5 mb-3 text-[11px] leading-relaxed text-slate-800">
+                                    <p id="inv-desc-1" class="mb-1">
+                                        <strong class="text-royal-900">📸 ફોટોગ્રાફી & સ્ટુડિયો:</strong> લગ્ન પ્રસંગે ફોટો-વિડિયોગ્રાફીનું કામ સંતોષકારક કરી આપવામાં આવશે તથા અર્જન્ટ પાસપોર્ટ સાઈઝ ફોટો, ઝેરોક્ષ, લેમિનેશન, કલર પ્રિન્ટ.
+                                    </p>
+                                    <p id="inv-desc-2" class="mb-1">
+                                        <strong class="text-royal-900">💻 ઓનલાઇન/ઓફલાઇન & CSC કામ:</strong> પાનકાર્ડ, ડ્રાઇવિંગ લાઇસન્સ, વાહનના વીમાનું કામ, આવક-જાતિના દાખલા, ૭/૧૨ ઉતારા જેવા તમામ પ્રકારના કામ.
+                                    </p>
+                                    <p id="inv-desc-3" class="text-emerald-900 font-semibold">
+                                        <strong class="text-emerald-800">🎥 ભાડે મળતી વસ્તુઓ:</strong> કેમેરા, લેપટોપ, પ્રોજેક્ટર વ્યાજબી ભાવે ભાડે આપવામાં આવશે.
+                                    </p>
+                                </div>
+
+                                <!-- Customer & Bill Info Grid -->
+                                <div class="grid grid-cols-12 border border-slate-300 rounded-lg overflow-hidden text-xs mb-3 bg-white">
+                                    <div class="col-span-7 p-2.5 border-r border-slate-300 space-y-1.5">
+                                        <div class="flex">
+                                            <span class="font-bold text-royal-900 w-24 shrink-0">ગ્રાહકનું નામ:</span>
+                                            <span id="inv-cust-name" class="font-bold text-slate-900 border-b border-dotted border-slate-400 flex-1">_______________________</span>
+                                        </div>
+                                        <div class="flex">
+                                            <span class="font-bold text-royal-900 w-24 shrink-0">મોબાઈલ નં.:</span>
+                                            <span id="inv-cust-mobile" class="text-slate-800 flex-1">-</span>
+                                        </div>
+                                        <div class="flex">
+                                            <span class="font-bold text-royal-900 w-24 shrink-0">સરનામું / ગામ:</span>
+                                            <span id="inv-cust-address" class="text-slate-800 flex-1">-</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-span-5 p-2.5 bg-slate-50/70 flex flex-col justify-center space-y-2">
+                                        <div class="flex justify-between items-center">
+                                            <span class="font-bold text-royal-900">બિલ નંબર:</span>
+                                            <span id="inv-bill-no" class="font-extrabold text-red-700 text-sm">KDS-1001</span>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span class="font-bold text-royal-900">તારીખ:</span>
+                                            <span id="inv-bill-date" class="font-semibold text-slate-800">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Itemized Table -->
+                                <div class="border border-royal-900 rounded-lg overflow-hidden mb-3">
+                                    <table class="w-full text-xs border-collapse">
+                                        <thead>
+                                            <tr class="bg-royal-900 text-white">
+                                                <th class="py-2 px-2 text-center w-10 border-r border-indigo-700">ક્રમ</th>
+                                                <th class="py-2 px-3 text-left border-r border-indigo-700">કામ / સેવાની વિગત (Description)</th>
+                                                <th class="py-2 px-2 text-center w-20 border-r border-indigo-700">નંગ/દિવસ</th>
+                                                <th class="py-2 px-2.5 text-right w-24 border-r border-indigo-700">દર (₹)</th>
+                                                <th class="py-2 px-3 text-right w-28">રકમ (₹)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="inv-items-tbody" class="divide-y divide-slate-200 bg-white">
+                                            <!-- Rows rendered dynamically -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- BOTTOM SECTION: BANK DETAILS + TOTALS + SIGNATURE -->
+                            <div>
+                                <!-- Bank Details & Totals Grid -->
+                                <div class="grid grid-cols-12 gap-3 mb-3">
+                                    <!-- Owner Bank Details Box -->
+                                    <div class="col-span-7 bg-indigo-50/80 border-2 border-indigo-200 rounded-lg p-2.5 flex flex-col justify-between">
+                                        <div>
+                                            <div class="flex items-center justify-between border-b border-indigo-200 pb-1 mb-1.5">
+                                                <span class="text-[11px] font-extrabold text-royal-900 uppercase">
+                                                    <i class="fa-solid fa-building-columns text-amber-600 mr-1"></i>બેંક ખાતાની વિગત (માલિકનું ખાતું)
+                                                </span>
+                                                <span class="text-[10px] bg-white px-2 py-0.5 rounded font-bold text-indigo-800 border border-indigo-200">NEFT / RTGS / UPI</span>
+                                            </div>
+                                            <div class="text-[11px] space-y-0.5 text-slate-800">
+                                                <p><span class="font-bold text-slate-600">બેંકનું નામ:</span> <strong id="inv-bank-name" class="text-royal-900">BANK OF BARODA</strong></p>
+                                                <p><span class="font-bold text-slate-600">ખાતા નંબર (A/C):</span> <strong id="inv-bank-ac" class="text-royal-900 tracking-wider text-xs">24800200007001</strong></p>
+                                                <p><span class="font-bold text-slate-600">IFSC કોડ:</span> <strong id="inv-bank-ifsc" class="text-royal-900 tracking-wider">BARB0BAKPAN</strong></p>
+                                            </div>
+                                        </div>
+                                        <div class="mt-2 pt-1.5 border-t border-indigo-200/80 text-[10px] text-slate-700 flex justify-between">
+                                            <span><strong>ચુકવણી રીત:</strong> <span id="inv-payment-mode">રોકડ (Cash)</span></span>
+                                            <span class="text-emerald-800 font-bold">આભાર!</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Financial Totals Box -->
+                                    <div class="col-span-5 border border-slate-300 rounded-lg overflow-hidden text-xs bg-white flex flex-col justify-between">
+                                        <div class="divide-y divide-slate-200">
+                                            <div class="flex justify-between px-3 py-1.5">
+                                                <span class="text-slate-600 font-semibold">કુલ ટોટલ:</span>
+                                                <span id="inv-subtotal" class="font-bold text-slate-800">₹0.00</span>
+                                            </div>
+                                            <div class="flex justify-between px-3 py-1.5" id="inv-discount-row">
+                                                <span class="text-slate-600 font-semibold">ડિસ્કાઉન્ટ (-):</span>
+                                                <span id="inv-discount" class="font-semibold text-amber-700">₹0.00</span>
+                                            </div>
+                                            <div class="flex justify-between px-3 py-1.5 bg-slate-100">
+                                                <span class="font-bold text-royal-900">ગ્રાન્ડ ટોટલ:</span>
+                                                <span id="inv-grand-total" class="font-extrabold text-royal-900">₹0.00</span>
+                                            </div>
+                                            <div class="flex justify-between px-3 py-1.5 text-emerald-800">
+                                                <span class="font-semibold">જમા / એડવાન્સ:</span>
+                                                <span id="inv-advance" class="font-bold">₹0.00</span>
+                                            </div>
+                                        </div>
+                                        <div class="flex justify-between px-3 py-2 bg-royal-900 text-white font-extrabold text-sm">
+                                            <span>બાકી રકમ:</span>
+                                            <span id="inv-balance" class="text-amber-300">₹0.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Amount in Words -->
+                                <div class="bg-slate-50 border border-slate-200 rounded-md px-3 py-1.5 text-[11px] mb-3">
+                                    <strong class="text-royal-900">કુલ રકમ શબ્દોમાં:</strong> 
+                                    <span id="inv-amount-words" class="font-semibold text-slate-700">શૂન્ય રૂપિયા પૂરા</span>
+                                </div>
+
+                                <!-- Terms & Signature -->
+                                <div class="flex justify-between items-end pt-2 border-t border-slate-300 text-[10px] text-slate-600">
+                                    <div class="max-w-[65%] space-y-0.5 leading-snug">
+                                        <p class="font-bold text-slate-800">નિયમો અને શરતો:</p>
+                                        <p id="inv-footer-terms">
+                                            ૧. બિલ મળ્યા પછી જ ઓર્ડરની ડિલિવરી કે ઓનલાઈન કામની પહોંચ આપવામાં આવશે.<br>
+                                            ૨. ભાડે લીધેલ કેમેરા, લેપટોપ કે પ્રોજેક્ટર સમયસર અને સુરક્ષિત પરત કરવાના રહેશે. નુકસાનની જવાબદારી ગ્રાહકની રહેશે.
+                                        </p>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="h-10"></div>
+                                        <p id="inv-sign-shop" class="font-extrabold text-royal-900 text-xs">ફોર, ક્રીષ્ના ડીઝીટલ ફોટો સ્ટુડીયો</p>
+                                        <p class="text-[10px] text-slate-500">(અધિકૃત સહી / સિક્કો)</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: SAVED BILLS HISTORY, SEARCH, EDIT & EXPORT         -->
+        <!-- ========================================================= -->
+        <section id="view-history" class="hidden space-y-4 no-print">
+            <!-- Summary Stats Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-semibold text-slate-500">કુલ સેવ કરેલા બિલ</p>
+                    <p id="stat-total-bills" class="text-2xl font-extrabold text-royal-900 mt-1">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-semibold text-slate-500">કુલ બિલિંગ રકમ</p>
+                    <p id="stat-total-revenue" class="text-2xl font-extrabold text-indigo-700 mt-1">₹0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-semibold text-slate-500">કુલ જમા રકમ (Received)</p>
+                    <p id="stat-total-received" class="text-2xl font-extrabold text-emerald-600 mt-1">₹0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-semibold text-slate-500">કુલ બાકી લેણું (Pending)</p>
+                    <p id="stat-total-pending" class="text-2xl font-extrabold text-red-600 mt-1">₹0</p>
+                </div>
+            </div>
+
+            <!-- Search, Filter & Export Toolbar -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[260px]">
+                    <div class="relative flex-1 min-w-[200px]">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                        <input type="text" id="search-bills-input" oninput="renderBillsHistory()" placeholder="ગ્રાહકનું નામ, મોબાઈલ કે બિલ નંબર શોધો..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-royal-600 outline-none">
+                    </div>
+                    <select id="filter-status-select" onchange="renderBillsHistory()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 bg-white outline-none">
+                        <option value="all">બધા બિલ (All Status)</option>
+                        <option value="paid">પૂર્ણ જમા (Paid)</option>
+                        <option value="pending">બાકી રકમ (Pending)</option>
+                    </select>
+                    <select id="filter-operator-select" onchange="renderBillsHistory()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 bg-white outline-none">
+                        <option value="all">બધા ઓપરેટર</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="exportToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm transition">
+                        <i class="fa-solid fa-file-excel"></i> Excel / Google Sheet ડાઉનલોડ
+                    </button>
+                    <button onclick="exportToCSV()" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 shadow-sm transition">
+                        <i class="fa-solid fa-file-csv"></i> CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Saved Bills Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 text-xs uppercase">
+                                <th class="py-3 px-4 font-bold">બિલ નં.</th>
+                                <th class="py-3 px-4 font-bold">તારીખ</th>
+                                <th class="py-3 px-4 font-bold">ગ્રાહકનું નામ & મોબાઈલ</th>
+                                <th class="py-3 px-4 font-bold">કામની વિગત</th>
+                                <th class="py-3 px-4 font-bold">ઓપરેટર</th>
+                                <th class="py-3 px-4 font-bold text-right">કુલ રકમ</th>
+                                <th class="py-3 px-4 font-bold text-right">જમા</th>
+                                <th class="py-3 px-4 font-bold text-right">બાકી</th>
+                                <th class="py-3 px-4 font-bold text-center">એક્શન (Action)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bills-history-tbody" class="divide-y divide-slate-200">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="empty-history-state" class="hidden py-12 text-center">
+                    <i class="fa-solid fa-folder-open text-4xl text-slate-300 mb-3"></i>
+                    <p class="text-slate-600 font-bold">હજુ સુધી કોઈ બિલ સેવ કરેલ નથી.</p>
+                    <p class="text-xs text-slate-400 mt-1">"નવું બિલ બનાવો" ટેબમાં જઈને બિલ બનાવો અને સેવ કરો.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: ADMIN PANEL, OPERATORS & DATA BACKUP               -->
+        <!-- ========================================================= -->
+        <section id="view-admin" class="hidden space-y-6 no-print">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left 7 Cols: Shop & Invoice Text Modification -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-royal-900 flex items-center gap-2">
+                                <i class="fa-solid fa-store text-amber-600"></i> એડમિન પેનલ - બિલનું લખાણ મોડિફાય કરો
+                            </h2>
+                            <p class="text-xs text-slate-500">અહીં કરેલા ફેરફાર તરત જ બિલમાં અપડેટ થઈ જશે</p>
+                        </div>
+                        <button onclick="resetShopSettingsDefault()" class="text-xs text-red-600 hover:underline font-semibold">
+                            ડિફોલ્ટ લખાણ પાછું લાવો
+                        </button>
+                    </div>
+
+                    <form id="admin-settings-form" onsubmit="saveShopSettings(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">દુકાન / સેન્ટરનું નામ</label>
+                            <input type="text" id="set-shop-name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold focus:ring-2 focus:ring-royal-600 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">દુકાનનું સરનામું</label>
+                            <input type="text" id="set-shop-address" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-royal-600 outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">મોબાઈલ નં. ૧ (Jitendrabhai)</label>
+                                <input type="text" id="set-mobile-1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-royal-600 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">મોબાઈલ નં. ૨ (Mukeshbhai)</label>
+                                <input type="text" id="set-mobile-2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-royal-600 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Bank Details Section -->
+                        <div class="bg-indigo-50/70 p-3.5 rounded-xl border border-indigo-200 space-y-3">
+                            <h3 class="text-xs font-bold text-royal-900 uppercase flex items-center gap-1.5">
+                                <i class="fa-solid fa-building-columns text-amber-600"></i> માલિકના બેંક ખાતાની વિગત
+                            </h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">બેંકનું નામ</label>
+                                    <input type="text" id="set-bank-name" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">ખાતા નંબર (A/C No)</label>
+                                    <input type="text" id="set-bank-ac" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">IFSC Code</label>
+                                    <input type="text" id="set-bank-ifsc" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Editable Service Descriptions -->
+                        <div class="space-y-2.5">
+                            <label class="block text-xs font-bold text-slate-700">સેવાઓનું ડિસ્ક્રિપ્શન - લાઈન ૧ (ફોટોગ્રાફી & સ્ટુડિયો)</label>
+                            <textarea id="set-desc-1" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs leading-relaxed focus:ring-2 focus:ring-royal-600 outline-none"></textarea>
+
+                            <label class="block text-xs font-bold text-slate-700">સેવાઓનું ડિસ્ક્રિપ્શન - લાઈન ૨ (ઓનલાઇન/ઓફલાઇન & CSC)</label>
+                            <textarea id="set-desc-2" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs leading-relaxed focus:ring-2 focus:ring-royal-600 outline-none"></textarea>
+
+                            <label class="block text-xs font-bold text-slate-700">સેવાઓનું ડિસ્ક્રિપ્શન - લાઈન ૩ (ભાડે મળતી વસ્તુઓ)</label>
+                            <input type="text" id="set-desc-3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-royal-600 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">બિલના નીચેના નિયમો અને શરતો (Terms)</label>
+                            <textarea id="set-footer-terms" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs leading-relaxed focus:ring-2 focus:ring-royal-600 outline-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-royal-900 hover:bg-royal-800 text-white font-bold py-2.5 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
+                            <i class="fa-solid fa-check-circle text-amber-400"></i> બધા ફેરફારો સેવ કરો
+                        </button>
+                    </form>
+
+                    <!-- Portal Display Controls (Hide/Show Header & Footer) -->
+                    <div class="mt-6 pt-5 border-t border-slate-200">
+                        <h3 class="text-sm font-bold text-royal-900 flex items-center gap-2 mb-3">
+                            <i class="fa-solid fa-display text-amber-600"></i> પોર્ટલ ડિસ્પ્લે કંટ્રોલ (હેડર અને ફૂટર છુપાવો/બતાવો)
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="flex items-center justify-between bg-slate-50 border border-slate-200 p-3 rounded-xl cursor-pointer hover:bg-slate-100 transition">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-800">પોર્ટલનું ઉપરનું હેડર છુપાવો</p>
+                                    <p class="text-[11px] text-slate-500">ફક્ત બિલ અને ફોર્મ જ દેખાશે</p>
+                                </div>
+                                <input type="checkbox" id="toggle-hide-header" onchange="applyPortalVisibility(true)" class="w-4 h-4 accent-royal-800 rounded cursor-pointer">
+                            </label>
+                            <label class="flex items-center justify-between bg-slate-50 border border-slate-200 p-3 rounded-xl cursor-pointer hover:bg-slate-100 transition">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-800">પોર્ટલનું નીચેનું ફૂટર છુપાવો</p>
+                                    <p class="text-[11px] text-slate-500">નીચેની કોપીરાઈટ પટ્ટી છુપાવો</p>
+                                </div>
+                                <input type="checkbox" id="toggle-hide-footer" onchange="applyPortalVisibility(true)" class="w-4 h-4 accent-royal-800 rounded cursor-pointer">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right 5 Cols: Operator Management & Google Sheet / Backup -->
+                <div class="lg:col-span-5 space-y-6">
+
+                    <!-- Operator Management Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <h2 class="text-lg font-bold text-royal-900 flex items-center gap-2 border-b border-slate-100 pb-3 mb-2">
+                            <i class="fa-solid fa-users-gear text-amber-600"></i> યુઝર લોગિન, સિક્રેટ કોડ & પાસવર્ડ રિસેટ
+                        </h2>
+                        <p class="text-[11px] text-slate-500 mb-3">નવો યુઝર બનાવવા માટે સિક્રેટ કોડ (<strong>8756</strong>) નાખવો ફરજિયાત છે. નીચેથી કોઈપણ યુઝરનો પાસવર્ડ રિસેટ પણ કરી શકાય છે.</p>
+
+                        <div class="space-y-2 mb-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <input type="text" id="new-operator-name" placeholder="યુઝરનું પૂરું નામ..." class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold outline-none focus:ring-2 focus:ring-royal-600">
+                                <input type="text" id="new-operator-role" placeholder="હોદ્દો (દા.ત. ઓપરેટર)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs outline-none focus:ring-2 focus:ring-royal-600">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <input type="text" id="new-operator-gmail" placeholder="યુઝરનેમ અથવા Gmail ID" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold outline-none focus:ring-2 focus:ring-royal-600">
+                                <input type="text" id="new-operator-pass" placeholder="નવો પાસવર્ડ સેટ કરો" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold outline-none focus:ring-2 focus:ring-royal-600">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+                                <div class="relative">
+                                    <i class="fa-solid fa-key text-amber-600 absolute left-3 top-2.5 text-xs"></i>
+                                    <input type="password" id="new-operator-secret" placeholder="સિક્રેટ કોડ (8756) નાખો *" class="w-full pl-8 pr-3 py-2 rounded-xl border border-amber-400 bg-amber-50/70 text-xs font-bold outline-none focus:ring-2 focus:ring-amber-500">
+                                </div>
+                                <label class="flex items-center gap-2 bg-indigo-50 border border-indigo-200 px-3 py-2 rounded-xl text-xs font-bold text-royal-900 cursor-pointer">
+                                    <input type="checkbox" id="new-operator-access" checked class="w-4 h-4 accent-royal-800">
+                                    <span>બિલ જનરેટ એક્સેસ આપો</span>
+                                </label>
+                            </div>
+                            <button type="button" onclick="addOperator()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer">
+                                <i class="fa-solid fa-user-plus"></i> સિક્રેટ કોડ ચકાસી નવો યુઝર બનાવો
+                            </button>
+                        </div>
+
+                        <!-- Password Reset Box inside Admin -->
+                        <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3 mb-4 space-y-2">
+                            <h3 class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate-left text-amber-700"></i> પાસવર્ડ રિસેટ કરો (Reset User Password)
+                            </h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <select id="reset-pass-user-select" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold outline-none"></select>
+                                <input type="text" id="reset-pass-new-val" placeholder="નવો પાસવર્ડ લખો..." class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold outline-none">
+                                <input type="password" id="reset-pass-secret-val" placeholder="સિક્રેટ કોડ (8756)" class="px-2.5 py-1.5 rounded-lg border border-amber-400 bg-white text-xs font-bold outline-none">
+                            </div>
+                            <button type="button" onclick="resetOperatorPassword()" class="w-full bg-royal-900 hover:bg-royal-800 text-white font-bold py-1.5 px-3 rounded-lg text-xs transition cursor-pointer">
+                                <i class="fa-solid fa-key text-amber-300 mr-1"></i> પાસવર્ડ રિસેટ / અપડેટ કરો
+                            </button>
+                        </div>
+
+                        <div id="operators-list" class="space-y-2 max-h-60 overflow-y-auto">
+                            <!-- Operators list populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Google Sheet Sync & Data Backup Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                        <h2 class="text-lg font-bold text-royal-900 flex items-center gap-2 border-b border-slate-100 pb-3">
+                            <i class="fa-solid fa-cloud-arrow-down text-emerald-600"></i> ગુગલ શીટ (Excel) & ડેટા બેકઅપ
+                        </h2>
+
+                        <!-- Excel / Google Sheet Direct Export & Template -->
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-2.5">
+                            <div>
+                                <h3 class="text-xs font-bold text-emerald-900 mb-1">૧. ગુગલ શીટ / એક્સેલ બેકઅપ અને ટેમ્પલેટ (.xlsx)</h3>
+                                <p class="text-[11px] text-emerald-800">બિલ પ્રમાણેના ચોક્કસ કોલમ (Bill No, Date, Customer Name, Mobile, Event/Work, Items, Total, Advance, Balance, Status, Operator, Notes) સાથેની Google Sheet / Excel ફાઈલ ડાઉનલોડ કે અપલોડ કરો.</p>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <button type="button" onclick="exportToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer">
+                                    <i class="fa-solid fa-file-excel"></i> બધા બિલ Excel ડાઉનલોડ
+                                </button>
+                                <button type="button" onclick="downloadGSheetTemplate()" class="bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer">
+                                    <i class="fa-solid fa-table"></i> ખાલી Google Sheet ટેમ્પલેટ
+                                </button>
+                            </div>
+                            <label class="w-full bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+                                <i class="fa-solid fa-file-import text-amber-300"></i> Google Sheet / Excel (.xlsx / .csv) અપલોડ (Import) કરો
+                                <input type="file" id="import-excel-input" accept=".xlsx,.xls,.csv" onchange="importFromExcelOrCSV(event)" class="hidden">
+                            </label>
+                        </div>
+
+                        <!-- Optional Live Google Apps Script Webhook -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                            <h3 class="text-xs font-bold text-slate-800 mb-1">૨. લાઈવ Google Sheet Auto-Sync URL (વૈકલ્પિક)</h3>
+                            <p class="text-[11px] text-slate-500 mb-2">તમારી Google Sheet ના Apps Script Web App URL અહીં સેવ કરો, જેથી બિલ સેવ કરતા જ સીધો ડેટા Google Sheet માં જમા થાય.</p>
+                            <div class="flex gap-2">
+                                <input type="url" id="set-gsheet-url" placeholder="https://script.google.com/macros/s/..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs outline-none">
+                                <button type="button" onclick="saveGSheetUrl()" class="bg-royal-800 hover:bg-royal-900 text-white px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">સેવ</button>
+                            </div>
+                        </div>
+
+                        <!-- Full JSON Backup & Restore -->
+                        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-2.5">
+                            <h3 class="text-xs font-bold text-amber-900">૩. સંપૂર્ણ પોર્ટલ બેકઅપ અને રિસ્ટોર (JSON Backup)</h3>
+                            <p class="text-[11px] text-amber-800">તમારા બધા બિલ, ઓપરેટર અને સેટિંગ્સની સુરક્ષિત બેકઅપ ફાઈલ ડાઉનલોડ કરો અથવા જૂનું બેકઅપ પાછું અપલોડ કરો.</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="downloadFullBackup()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer">
+                                    <i class="fa-solid fa-download"></i> બેકઅપ ડાઉનલોડ
+                                </button>
+                                <label class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer">
+                                    <i class="fa-solid fa-upload text-royal-700"></i> બેકઅપ રિસ્ટોર
+        const USER_CREATION_SECRET_CODE = "8756";
+
+        const DEFAULT_OPERATORS = [
+            {
+                id: "op-admin-mukesh",
+                name: "મુકેશભાઈ ડામોર (Admin)",
+                role: "મુખ્ય એડમિન",
+                gmail: "mukeshdamor",
+                password: "Mukesh@3111",
+                canGenerateBill: true,
+                isAdmin: true
+            },
+            {
+                id: "op-1",
+                name: "જીતેન્દ્રભાઈ (Jitendrabhai)",
+                role: "માલિક / ઓપરેટર",
+                gmail: "krishnadigital@gmail.com",
+                password: "admin123",
+                canGenerateBill: true,
+                isAdmin: false
+            }
+        ];
+
+        const STORAGE_KEYS = {
+            SETTINGS: "kds_invoice_settings_v3",
+            OPERATORS: "kds_invoice_operators_v3",
+            BILLS: "kds_invoice_bills_v3",
+            SESSION: "kds_invoice_session_v3"
+        };
+
+        let appSettings = { ...DEFAULT_SETTINGS };
+        let operators = [];
+        let savedBills = [];
+        let currentItems = [];
+        let editingBillId = null;
+        let currentUser = null;
+        let deferredInstallPrompt = null;
+
+        // ==========================================
+        // 2. INITIALIZATION, PWA APP & AUTHENTICATION
+        // ==========================================
+        function setupKDSInvoicePWA() {
+            const manifest = {
+                name: "KDS INVOICE - ક્રીષ્ના ડીઝીટલ ફોટો સ્ટુડીયો & CSC",
+                short_name: "KDS INVOICE",
+                description: "ક્રીષ્ના ડીઝીટલ ફોટો સ્ટુડીયો એન્ડ સી.એસ.સી. સેન્ટર ઓનલાઇન બિલિંગ એપ",
+                start_url: ".",
+                display: "standalone",
+                background_color: "#1e1b4b",
+                theme_color: "#1e1b4b",
+                icons: [
+                    {
+                        src: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='%231e1b4b'/><text x='96' y='112' font-size='64' font-family='sans-serif' font-weight='bold' fill='%23fbbf24' text-anchor='middle'>KDS</text></svg>",
+                        sizes: "192x192",
+                        type: "image/svg+xml"
+                    }
+                ]
+            };
+            try {
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+                const manifestLink = document.createElement("link");
+                manifestLink.rel = "manifest";
+                manifestLink.href = URL.createObjectURL(manifestBlob);
+                document.head.appendChild(manifestLink);
+            } catch (e) {}
+
+            window.addEventListener("beforeinstallprompt", (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                const btn = document.getElementById("install-kds-app-btn");
+                if (btn) btn.classList.remove("hidden");
+            });
+        }
+
+        async function installKDSApp() {
+            if (!deferredInstallPrompt) {
+                showToast("તમારા બ્રાઉઝર મેનૂ (⋮) માંથી 'Install KDS INVOICE' અથવા 'Add to Home Screen' પસંદ કરો.", "info");
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === "accepted") {
+                showToast("KDS INVOICE એપ સફળતાપૂર્વક ઇન્સ્ટોલ થઈ ગઈ!", "success");
+            }
+            deferredInstallPrompt = null;
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            setupKDSInvoicePWA();
+            loadFromStorage();
+            populateAdminForm();
+            applyPortalVisibility(false);
+            renderOperatorsUI();
+            applyShopSettingsToInvoice();
+            checkAuthSession();
+        });
+
+        function checkAuthSession() {
+            const savedSession = sessionStorage.getItem(STORAGE_KEYS.SESSION);
+            if (savedSession) {
+                try {
+                    const parsed = JSON.parse(savedSession);
+                    const validUser = operators.find(
+                        op => op.gmail.toLowerCase() === (parsed.gmail || "").toLowerCase() && op.canGenerateBill
+                    );
+                    if (validUser) {
+                        currentUser = validUser;
+                        onLoginSuccess(false);
+                        return;
+                    }
+                } catch (e) {}
+            }
+            document.getElementById("auth-gate-modal").classList.remove("hidden");
+        }
+
+        function handlePortalLogin(e) {
+            e.preventDefault();
+            const loginIdInput = document.getElementById("login-gmail").value.trim().toLowerCase();
+            const passInput = document.getElementById("login-password").value.trim();
+            const errBox = document.getElementById("login-error-box");
+
+            const matchedOp = operators.find(
+                op => (op.gmail || "").toLowerCase() === loginIdInput && op.password === passInput
+            );
+
+            if (!matchedOp) {
+                errBox.textContent = "ખોટું યુઝરનેમ / Gmail અથવા પાસવર્ડ! સાચી વિગત દાખલ કરો.";
+                errBox.classList.remove("hidden");
+                return;
+            }
+
+            if (!matchedOp.canGenerateBill) {
+                errBox.textContent = "તમારા એકાઉન્ટને બિલ જનરેટ કરવાનો એક્સેસ (Access) આપેલ નથી. એડમિનનો સંપર્ક કરો.";
+                errBox.classList.remove("hidden");
+                return;
+            }
+
+            errBox.classList.add("hidden");
+            currentUser = matchedOp;
+            sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify({ gmail: matchedOp.gmail }));
+            onLoginSuccess(true);
+        }
+
+        function onLoginSuccess(isFreshLogin) {
+            document.getElementById("auth-gate-modal").classList.add("hidden");
+            document.getElementById("logged-in-user-name").textContent = currentUser.name;
+            document.getElementById("logged-in-user-gmail").textContent = currentUser.gmail;
+
+            resetBillForm(false);
+            renderBillsHistory();
+
+            if (isFreshLogin) {
+                showToast(`સ્વાગત છે ${currentUser.name}!`, "success");
+                autoBackupGoogleSheetForGmail(true);
+            }
+        }
+
+        function logoutPortal() {
+            sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+            currentUser = null;
+            document.getElementById("login-password").value = "";
+            document.getElementById("auth-gate-modal").classList.remove("hidden");
+            showToast("સફળતાપૂર્વક લોગઆઉટ થઈ ગયું", "info");
+        }
+
+        function loadFromStorage() {
+            try {
+                const s = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+                if (s) appSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(s) };
+
+                const ops = localStorage.getItem(STORAGE_KEYS.OPERATORS);
+                operators = ops ? JSON.parse(ops) : [...DEFAULT_OPERATORS];
+                if (!operators.length) operators = [...DEFAULT_OPERATORS];
+
+                const bills = localStorage.getItem(STORAGE_KEYS.BILLS);
+                savedBills = bills ? JSON.parse(bills) : [];
+            } catch (e) {
+                console.error("Storage load error:", e);
+            }
+        }
+
+        function persistAll() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
+                localStorage.setItem(STORAGE_KEYS.OPERATORS, JSON.stringify(operators));
+                localStorage.setItem(STORAGE_KEYS.BILLS, JSON.stringify(savedBills));
+            } catch (e) {
+                showToast("ડેટા સેવ કરવામાં ભૂલ આવી!", "error");
+            }
+        }
+
+        // ==========================================
+        // 3. TAB NAVIGATION
+        // ==========================================
+        function switchTab(tabName) {
+            ["create", "history", "admin"].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add("hidden");
+                const btn = document.getElementById(`tab-btn-${t}`);
+                btn.className = "tab-btn px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap text-indigo-100 hover:bg-white/10";
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove("hidden");
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.className = "tab-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition whitespace-nowrap bg-amber-500 text-royal-900 shadow";
+
+            if (tabName === "history") {
+                renderBillsHistory();
+            }
+        }
+
+        // ==========================================
+        // 4. LINE ITEMS & LIVE BILL CALCULATION
+        // ==========================================
+        function addLineItem(desc = "", qty = 1, rate = 0) {
+            currentItems.push({
+                id: Date.now() + Math.random(),
+                desc,
+                qty,
+                rate
+            });
+            renderLineItemInputs();
+            syncLiveInvoice();
+        }
+
+        function quickAddService(desc, qty, rate) {
+            // If first item is completely blank, replace it
+            if (currentItems.length === 1 && !currentItems[0].desc.trim() && Number(currentItems[0].rate) === 0) {
+                currentItems[0] = { id: Date.now(), desc, qty, rate };
+            } else {
+                currentItems.push({ id: Date.now() + Math.random(), desc, qty, rate });
+            }
+            renderLineItemInputs();
+            syncLiveInvoice();
+            showToast(`"${desc}" ઉમેરાયું`, "success");
+        }
+
+        function removeLineItem(index) {
+            if (currentItems.length <= 1) {
+                currentItems[0] = { id: Date.now(), desc: "", qty: 1, rate: 0 };
+            } else {
+                currentItems.splice(index, 1);
+            }
+            renderLineItemInputs();
+            syncLiveInvoice();
+        }
+
+        function updateLineItemField(index, field, value) {
+            if (!currentItems[index]) return;
+            if (field === "desc") {
+                currentItems[index].desc = value;
+            } else {
+                currentItems[index][field] = parseFloat(value) || 0;
+            }
+            syncLiveInvoice();
+        }
+
+        function renderLineItemInputs() {
+            const container = document.getElementById("line-items-container");
+            container.innerHTML = "";
+
+            currentItems.forEach((item, idx) => {
+                const row = document.createElement("div");
+                row.className = "bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2 relative";
+                row.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-royal-900 text-white text-[10px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <input type="text" value="${escapeHtml(item.desc)}" oninput="updateLineItemField(${idx}, 'desc', this.value)" placeholder="કામ / સેવાની વિગત લખો..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium focus:ring-2 focus:ring-royal-600 outline-none">
+                        <button type="button" onclick="removeLineItem(${idx})" class="text-slate-400 hover:text-red-600 px-1.5 py-1 transition" title="દૂર કરો">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pl-7">
+                        <div>
+                            <label class="block text-[10px] text-slate-500 font-semibold">નંગ / દિવસ</label>
+                            <input type="number" value="${item.qty}" min="0" step="any" oninput="updateLineItemField(${idx}, 'qty', this.value)" class="w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-center outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-500 font-semibold">દર (Rate ₹)</label>
+                            <input type="number" value="${item.rate}" min="0" step="any" oninput="updateLineItemField(${idx}, 'rate', this.value)" class="w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-right outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-500 font-semibold">રકમ (₹)</label>
+                            <div id="line-item-total-${idx}" class="w-full px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-100 text-xs font-bold text-royal-900 text-right">
+                                ₹${formatMoney((item.qty || 0) * (item.rate || 0))}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function syncLiveInvoice() {
+            // Meta & Customer
+            const billNo = document.getElementById("input-bill-no").value || "KDS-1001";
+            const rawDate = document.getElementById("input-bill-date").value;
+            const formattedDate = rawDate ? rawDate.split("-").reverse().join("/") : "-";
+            const custName = document.getElementById("input-cust-name").value.trim();
+            const custMobile = document.getElementById("input-cust-mobile").value.trim();
+            const custAddress = document.getElementById("input-cust-address").value.trim();
+            const paymentMode = document.getElementById("input-payment-mode").value;
+
+            document.getElementById("inv-bill-no").textContent = billNo;
+            document.getElementById("inv-bill-date").textContent = formattedDate;
+            document.getElementById("inv-cust-name").textContent = custName || "_______________________";
+            document.getElementById("inv-cust-mobile").textContent = custMobile || "-";
+            document.getElementById("inv-cust-address").textContent = custAddress || "-";
+            document.getElementById("inv-payment-mode").textContent = paymentMode;
+
+            // Update each form row total & render invoice table rows
+            const tbody = document.getElementById("inv-items-tbody");
+            tbody.innerHTML = "";
+            let subtotal = 0;
+
+            currentItems.forEach((item, idx) => {
+                const qty = parseFloat(item.qty) || 0;
+                const rate = parseFloat(item.rate) || 0;
+                const rowAmt = qty * rate;
+                subtotal += rowAmt;
+
+                const rowTotalEl = document.getElementById(`line-item-total-${idx}`);
+                if (rowTotalEl) {
+                    rowTotalEl.textContent = `₹${formatMoney(rowAmt)}`;
+                }
+            });
+
+            const minRows = Math.max(7, currentItems.length);
+            for (let i = 0; i < minRows; i++) {
+                const item = currentItems[i];
+                const tr = document.createElement("tr");
+                tr.className = i % 2 === 1 ? "bg-slate-50/60" : "bg-white";
+
+                const hasContent = item && (item.desc.trim() || (parseFloat(item.rate) || 0) > 0);
+                if (hasContent) {
+                    const qty = parseFloat(item.qty) || 1;
+                    const rate = parseFloat(item.rate) || 0;
+                    const lineTotal = qty * rate;
+                    tr.innerHTML = `
+                        <td class="py-1.5 px-2 text-center font-semibold text-slate-600 border-r border-slate-200">${toGujaratiDigits(i + 1)}</td>
+                        <td class="py-1.5 px-3 font-semibold text-slate-900 border-r border-slate-200">${escapeHtml(item.desc)}</td>
+                        <td class="py-1.5 px-2 text-center text-slate-700 border-r border-slate-200">${qty}</td>
+                        <td class="py-1.5 px-2.5 text-right text-slate-700 border-r border-slate-200">${formatMoney(rate)}</td>
+                        <td class="py-1.5 px-3 text-right font-bold text-slate-900">${formatMoney(lineTotal)}</td>
+                    `;
+                } else {
+                    tr.innerHTML = `
+                        <td class="py-1.5 px-2 text-center text-slate-300 border-r border-slate-200">${toGujaratiDigits(i + 1)}</td>
+                        <td class="py-1.5 px-3 border-r border-slate-200">&nbsp;</td>
+                        <td class="py-1.5 px-2 border-r border-slate-200">&nbsp;</td>
+                        <td class="py-1.5 px-2.5 border-r border-slate-200">&nbsp;</td>
+                        <td class="py-1.5 px-3">&nbsp;</td>
+                    `;
+                }
+                tbody.appendChild(tr);
+            }
+
+            // Totals
+            const discount = parseFloat(document.getElementById("input-discount").value) || 0;
+            const advance = parseFloat(document.getElementById("input-advance").value) || 0;
+            const grandTotal = Math.max(0, subtotal - discount);
+            const balance = Math.max(0, grandTotal - advance);
+
+            document.getElementById("form-grand-total").textContent = `₹${formatMoney(grandTotal)}`;
+            document.getElementById("form-balance-due").textContent = `₹${formatMoney(balance)}`;
+
+            document.getElementById("inv-subtotal").textContent = `₹${formatMoney(subtotal)}`;
+            document.getElementById("inv-discount").textContent = `₹${formatMoney(discount)}`;
+            document.getElementById("inv-discount-row").style.display = discount > 0 ? "flex" : "none";
+            document.getElementById("inv-grand-total").textContent = `₹${formatMoney(grandTotal)}`;
+            document.getElementById("inv-advance").textContent = `₹${formatMoney(advance)}`;
+            document.getElementById("inv-balance").textContent = `₹${formatMoney(balance)}`;
+
+            const roundedTotal = Math.round(grandTotal);
+            const wordsStr = numberToGujaratiWords(roundedTotal);
+            document.getElementById("inv-amount-words").textContent = `₹${formatMoney(roundedTotal)}/- (${wordsStr})`;
+        }
+
+        // ==========================================
+        // 5. SAVE, EDIT, DELETE & RESET BILLS
+        // ==========================================
+        function getNextBillNumber() {
+            if (!savedBills.length) return "KDS-1001";
+            let maxNum = 1000;
+            savedBills.forEach(b => {
+                const match = String(b.billNo).match(/(\d+)$/);
+                if (match) {
+                    const num = parseInt(match[1], 10);
+                    if (num > maxNum) maxNum = num;
+                }
+            });
+            return `KDS-${maxNum + 1}`;
+        }
+
+        function resetBillForm(notify = false) {
+            editingBillId = null;
+            document.getElementById("editing-banner").classList.add("hidden");
+            document.getElementById("form-mode-title").innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-600"></i> બિલની વિગત ભરો`;
+
+            document.getElementById("input-bill-no").value = getNextBillNumber();
+            document.getElementById("input-bill-date").value = new Date().toISOString().split("T")[0];
+            document.getElementById("input-cust-name").value = "";
+            document.getElementById("input-cust-mobile").value = "";
+            document.getElementById("input-cust-address").value = "";
+            document.getElementById("input-event-type").value = "";
+            document.getElementById("input-bill-notes").value = "";
+            document.getElementById("input-discount").value = 0;
+            document.getElementById("input-advance").value = 0;
+            document.getElementById("input-payment-mode").value = "રોકડ (Cash)";
+
+            // Set logged-in operator automatically
+            if (currentUser) {
+                document.getElementById("input-bill-operator").value = `${currentUser.name} (${currentUser.gmail})`;
+            }
+
+            currentItems = [{ id: Date.now(), desc: "", qty: 1, rate: 0 }];
+            renderLineItemInputs();
+            syncLiveInvoice();
+
+            if (notify) showToast("નવું બિલ ફોર્મ તૈયાર છે", "info");
+        }
+
+        async function saveCurrentBill() {
+            if (!currentUser || !currentUser.canGenerateBill) {
+                showToast("તમને બિલ બનાવવાનો એક્સેસ નથી!", "error");
+                return;
+            }
+
+            const custName = document.getElementById("input-cust-name").value.trim();
+            if (!custName) {
+                showToast("કૃપા કરીને ગ્રાહકનું નામ લખો!", "error");
+                document.getElementById("input-cust-name").focus();
+                return;
+            }
+
+            const validItems = currentItems.filter(i => i.desc.trim() || (parseFloat(i.rate) || 0) > 0);
+            if (!validItems.length) {
+                showToast("ઓછામાં ઓછી એક સેવા/કામની વિગત ઉમેરો!", "error");
+                return;
+            }
+
+            const subtotal = validItems.reduce((sum, i) => sum + ((parseFloat(i.qty) || 0) * (parseFloat(i.rate) || 0)), 0);
+            const discount = parseFloat(document.getElementById("input-discount").value) || 0;
+            const advance = parseFloat(document.getElementById("input-advance").value) || 0;
+            const grandTotal = Math.max(0, subtotal - discount);
+            const balance = Math.max(0, grandTotal - advance);
+
+            const billObj = {
+                id: editingBillId || `bill_${Date.now()}`,
+                billNo: document.getElementById("input-bill-no").value.trim() || getNextBillNumber(),
+                date: document.getElementById("input-bill-date").value,
+                custName,
+                custMobile: document.getElementById("input-cust-mobile").value.trim(),
+                custAddress: document.getElementById("input-cust-address").value.trim(),
+                eventType: document.getElementById("input-event-type").value.trim(),
+                notes: document.getElementById("input-bill-notes").value.trim(),
+                operator: document.getElementById("input-bill-operator").value,
+                operatorGmail: currentUser.gmail,
+                paymentMode: document.getElementById("input-payment-mode").value,
+                items: JSON.parse(JSON.stringify(validItems)),
+                subtotal,
+                discount,
+                grandTotal,
+                advance,
+                balance,
+                updatedAt: new Date().toISOString()
+            };
+
+            if (editingBillId) {
+                const idx = savedBills.findIndex(b => b.id === editingBillId);
+                if (idx !== -1) savedBills[idx] = billObj;
+                showToast(`બિલ #${billObj.billNo} અપડેટ અને ${currentUser.gmail} Google Sheet બેકઅપમાં સેવ થયું!`, "success");
+            } else {
+                savedBills.unshift(billObj);
+                editingBillId = billObj.id;
+                document.getElementById("editing-banner").classList.remove("hidden");
+                document.getElementById("editing-bill-label").textContent = billObj.billNo;
+                showToast(`બિલ #${billObj.billNo} સેવ અને ${currentUser.gmail} Google Sheet બેકઅપમાં અપડેટ થયું!`, "success");
+            }
+
+            persistAll();
+            renderBillsHistory();
+            autoBackupGoogleSheetForGmail(false);
+
+            // Optional Live Google Sheet Webhook Push
+            if (appSettings.gsheetUrl && appSettings.gsheetUrl.startsWith("http")) {
+                pushBillToGoogleSheet(billObj);
+            }
+        }
+
+        function editSavedBill(billId) {
+            const bill = savedBills.find(b => b.id === billId);
+            if (!bill) return;
+
+            editingBillId = bill.id;
+            document.getElementById("editing-banner").classList.remove("hidden");
+            document.getElementById("editing-bill-label").textContent = bill.billNo;
+            document.getElementById("form-mode-title").innerHTML = `<i class="fa-solid fa-pen text-amber-600"></i> બિલ એડિટ કરો`;
+
+            document.getElementById("input-bill-no").value = bill.billNo;
+            document.getElementById("input-bill-date").value = bill.date;
+            document.getElementById("input-cust-name").value = bill.custName;
+            document.getElementById("input-cust-mobile").value = bill.custMobile || "";
+            document.getElementById("input-cust-address").value = bill.custAddress || "";
+            document.getElementById("input-event-type").value = bill.eventType || "";
+            document.getElementById("input-bill-notes").value = bill.notes || "";
+            document.getElementById("input-bill-operator").value = bill.operator || "";
+            document.getElementById("input-payment-mode").value = bill.paymentMode || "રોકડ (Cash)";
+            document.getElementById("input-discount").value = bill.discount || 0;
+            document.getElementById("input-advance").value = bill.advance || 0;
+
+            currentItems = JSON.parse(JSON.stringify(bill.items));
+            renderLineItemInputs();
+            syncLiveInvoice();
+            switchTab("create");
+            showToast(`બિલ #${bill.billNo} એડિટ કરવા માટે લોડ થયું`, "info");
+        }
+
+        function deleteSavedBill(billId) {
+            const bill = savedBills.find(b => b.id === billId);
+            if (!bill) return;
+
+            openConfirmModal(
+                "બિલ ડિલીટ કરો",
+                `શું તમે ખરેખર ગ્રાહક "${bill.custName}" નું બિલ #${bill.billNo} કાયમ માટે ડિલીટ કરવા માંગો છો?`,
+                () => {
+                    savedBills = savedBills.filter(b => b.id !== billId);
+                    persistAll();
+                    renderBillsHistory();
+                    if (editingBillId === billId) resetBillForm(false);
+                    showToast(`બિલ #${bill.billNo} ડિલીટ કરવામાં આવ્યું`, "success");
+                }
+            );
+        }
+
+        // ==========================================
+        // 6. SAVED BILLS HISTORY RENDERING
+        // ==========================================
+        function renderBillsHistory() {
+            document.getElementById("saved-bills-count").textContent = savedBills.length;
+
+            // Update Stats
+            let totalRev = 0, totalRec = 0, totalPen = 0;
+            savedBills.forEach(b => {
+                totalRev += Number(b.grandTotal) || 0;
+                totalRec += Number(b.advance) || 0;
+                totalPen += Number(b.balance) || 0;
+            });
+            document.getElementById("stat-total-bills").textContent = savedBills.length;
+            document.getElementById("stat-total-revenue").textContent = `₹${formatMoney(totalRev)}`;
+            document.getElementById("stat-total-received").textContent = `₹${formatMoney(totalRec)}`;
+            document.getElementById("stat-total-pending").textContent = `₹${formatMoney(totalPen)}`;
+
+            // Filter
+            const query = (document.getElementById("search-bills-input").value || "").toLowerCase().trim();
+            const statusFilter = document.getElementById("filter-status-select").value;
+            const opFilter = document.getElementById("filter-operator-select").value;
+
+            const filtered = savedBills.filter(b => {
+                const matchesQuery = !query ||
+                    (b.custName && b.custName.toLowerCase().includes(query)) ||
+                    (b.custMobile && b.custMobile.includes(query)) ||
+                    (b.billNo && b.billNo.toLowerCase().includes(query));
+
+                const matchesStatus = statusFilter === "all" ||
+                    (statusFilter === "paid" && Number(b.balance) <= 0) ||
+                    (statusFilter === "pending" && Number(b.balance) > 0);
+
+                const matchesOp = opFilter === "all" || b.operator === opFilter;
+
+                return matchesQuery && matchesStatus && matchesOp;
+            });
+
+            const tbody = document.getElementById("bills-history-tbody");
+            const emptyState = document.getElementById("empty-history-state");
+            tbody.innerHTML = "";
+
+            if (!filtered.length) {
+                emptyState.classList.remove("hidden");
+                return;
+            }
+            emptyState.classList.add("hidden");
+
+            filtered.forEach(b => {
+                const itemsSummary = (b.items || []).map(i => i.desc).filter(Boolean).join(", ");
+                const formattedDate = b.date ? b.date.split("-").reverse().join("/") : "-";
+                const isPaid = Number(b.balance) <= 0;
+
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-extrabold text-royal-900 whitespace-nowrap">${escapeHtml(b.billNo)}</td>
+                    <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${formattedDate}</td>
+                    <td class="py-3 px-4">
+                        <div class="font-bold text-slate-900">${escapeHtml(b.custName)}</div>
+                        <div class="text-xs text-slate-500">${escapeHtml(b.custMobile || "-")} ${b.custAddress ? `• ${escapeHtml(b.custAddress)}` : ""}</div>
+                    </td>
+                    <td class="py-3 px-4 max-w-xs truncate text-xs text-slate-700" title="${escapeHtml(itemsSummary)}">${escapeHtml(itemsSummary || "-")}</td>
+                    <td class="py-3 px-4 text-xs font-semibold text-indigo-800 whitespace-nowrap">${escapeHtml(b.operator || "-")}</td>
+                    <td class="py-3 px-4 text-right font-bold text-slate-900 whitespace-nowrap">₹${formatMoney(b.grandTotal)}</td>
+                    <td class="py-3 px-4 text-right font-semibold text-emerald-700 whitespace-nowrap">₹${formatMoney(b.advance)}</td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">
+                        ${isPaid
+                            ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">જમા (Paid)</span>`
+                            : `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700">₹${formatMoney(b.balance)}</span>`
+                        }
+                    </td>
+                    <td class="py-3 px-4 text-center whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button onclick="editSavedBill('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-semibold text-xs transition" title="એડિટ / પ્રિન્ટ / PDF">
+                                <i class="fa-solid fa-pen-to-square"></i> ખોલો / એડિટ
+                            </button>
+                            <button onclick="deleteSavedBill('${b.id}')" class="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition" title="ડિલીટ">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ==========================================
+        // 7. PDF DOWNLOAD & PRINT
+        // ==========================================
+        function printInvoice() {
+            window.print();
+        }
+
+        function downloadInvoicePDF() {
+            const element = document.getElementById("invoice-capture-area");
+            const billNo = document.getElementById("input-bill-no").value || "Invoice";
+            const custName = (document.getElementById("input-cust-name").value || "Customer").replace(/\s+/g, "_");
+
+            showToast("A4 સાઈઝ PDF ફાઈલ તૈયાર થઈ રહી છે...", "info");
+
+            const origWidth = element.style.width;
+            const origMaxWidth = element.style.maxWidth;
+            element.style.width = "198mm";
+            element.style.maxWidth = "198mm";
+
+            const opt = {
+                margin: [5, 5, 5, 5],
+                filename: `${billNo}_${custName}.pdf`,
+                image: { type: "jpeg", quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, letterRendering: true, windowWidth: 794 },
+                jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+                pagebreak: { mode: ["avoid-all"] }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                element.style.width = origWidth;
+                element.style.maxWidth = origMaxWidth;
+                showToast("A4 PDF સફળતાપૂર્વક ડાઉનલોડ થઈ ગઈ!", "success");
+            }).catch(err => {
+                element.style.width = origWidth;
+                element.style.maxWidth = origMaxWidth;
+                console.error(err);
+                showToast("PDF ડાઉનલોડમાં ભૂલ આવી, Print વિકલ્પ વાપરો.", "error");
+            });
+        }
+        // Operators & Gmail Access Management
+        function addOperator() {
+            const nameInput = document.getElementById("new-operator-name");
+            const roleInput = document.getElementById("new-operator-role");
+            const gmailInput = document.getElementById("new-operator-gmail");
+            const passInput = document.getElementById("new-operator-pass");
+            const accessInput = document.getElementById("new-operator-access");
+
+            const name = nameInput.value.trim();
+        // Operators & Secret-Code Protected User Management
+        function addOperator() {
+            const nameInput = document.getElementById("new-operator-name");
+            const roleInput = document.getElementById("new-operator-role");
+            const gmailInput = document.getElementById("new-operator-gmail");
+            const passInput = document.getElementById("new-operator-pass");
+            const secretInput = document.getElementById("new-operator-secret");
+            const accessInput = document.getElementById("new-operator-access");
+
+            const name = nameInput.value.trim();
+            const role = roleInput.value.trim() || "ઓપરેટર";
+            const gmail = gmailInput.value.trim().toLowerCase();
+            const password = passInput.value.trim();
+            const secretCode = secretInput.value.trim();
+            const canGenerateBill = accessInput.checked;
+
+            if (secretCode !== USER_CREATION_SECRET_CODE) {
+                showToast("ખોટો સિક્રેટ કોડ! નવો યુઝર બનાવવા માટે સાચો સિક્રેટ કોડ (8756) નાખો.", "error");
+                secretInput.focus();
+                return;
+            }
+
+            if (!name || !gmail || !password) {
+                showToast("યુઝરનું નામ, યુઝરનેમ/Gmail અને પાસવર્ડ ત્રણેય લખો!", "error");
+                return;
+            }
+
+            if (operators.some(o => o.gmail.toLowerCase() === gmail)) {
+                showToast("આ યુઝરનેમ / Gmail પહેલેથી રજિસ્ટર થયેલ છે!", "error");
+                return;
+            }
+
+            operators.push({
+                id: `op_${Date.now()}`,
+                name,
+                role,
+                gmail,
+                password,
+                canGenerateBill,
+                isAdmin: false
+            });
+
+            nameInput.value = "";
+            roleInput.value = "";
+            gmailInput.value = "";
+            passInput.value = "";
+            secretInput.value = "";
+            accessInput.checked = true;
+
+            persistAll();
+            renderOperatorsUI();
+            showToast(`"${name}" (${gmail}) નું નવું લોગિન એકાઉન્ટ સુરક્ષિત રીતે બની ગયું!`, "success");
+        }
+
+        function resetOperatorPassword() {
+            const userId = document.getElementById("reset-pass-user-select").value;
+            const newPass = document.getElementById("reset-pass-new-val").value.trim();
+            const secretCode = document.getElementById("reset-pass-secret-val").value.trim();
+
+            if (secretCode !== USER_CREATION_SECRET_CODE) {
+                showToast("પાસવર્ડ રિસેટ કરવા માટે સાચો સિક્રેટ કોડ (8756) નાખો!", "error");
+                return;
+            }
+            if (!newPass || newPass.length < 4) {
+                showToast("કૃપા કરીને ઓછામાં ઓછા 4 અક્ષરનો નવો પાસવર્ડ લખો!", "error");
+                return;
+            }
+
+            const targetOp = operators.find(o => o.id === userId);
+            if (!targetOp) return;
+
+            targetOp.password = newPass;
+            document.getElementById("reset-pass-new-val").value = "";
+            document.getElementById("reset-pass-secret-val").value = "";
+
+            persistAll();
+            renderOperatorsUI();
+            showToast(`"${targetOp.name}" નો પાસવર્ડ સફળતાપૂર્વક રિસેટ થઈ ગયો!`, "success");
+        }
+
+        function toggleOperatorBillAccess(opId) {
+            const op = operators.find(o => o.id === opId);
+            if (!op) return;
+            if (op.gmail === "mukeshdamor") {
+                showToast("મુખ્ય એડમિન (mukeshdamor) નો એક્સેસ બંધ કરી શકાય નહીં!", "error");
+                return;
+            }
+            op.canGenerateBill = !op.canGenerateBill;
+            persistAll();
+            renderOperatorsUI();
+            showToast(
+                op.canGenerateBill
+                    ? `${op.name} ને બિલ જનરેટ કરવાનો એક્સેસ અપાયો`
+                    : `${op.name} નો બિલ એક્સેસ બંધ કરાયો`,
+                "info"
+            );
+        }
+
+        function removeOperator(opId) {
+            const op = operators.find(o => o.id === opId);
+            if (op && op.gmail === "mukeshdamor") {
+                showToast("મુખ્ય એડમિન એકાઉન્ટ (mukeshdamor) ડિલીટ કરી શકાય નહીં!", "error");
+                return;
+            }
+            if (operators.length <= 1) {
+                showToast("ઓછામાં ઓછો એક લોગિન ઓપરેટર હોવો જરૂરી છે!", "error");
+                return;
+            }
+            operators = operators.filter(o => o.id !== opId);
+            persistAll();
+            renderOperatorsUI();
+            showToast("યુઝર દૂર કરવામાં આવ્યા", "info");
+        }
+
+        function renderOperatorsUI() {
+            const filterSelect = document.getElementById("filter-operator-select");
+            const resetSelect = document.getElementById("reset-pass-user-select");
+            const listContainer = document.getElementById("operators-list");
+
+            filterSelect.innerHTML = `<option value="all">બધા ઓપરેટર</option>`;
+            if (resetSelect) resetSelect.innerHTML = "";
+            listContainer.innerHTML = "";
+
+            operators.forEach(op => {
+                // Filter Select
+                const opt3 = document.createElement("option");
+                opt3.value = `${op.name} (${op.gmail})`;
+                opt3.textContent = `${op.name} (${op.gmail})`;
+                filterSelect.appendChild(opt3);
+
+                // Reset Password Select
+                if (resetSelect) {
+                    const optReset = document.createElement("option");
+                    optReset.value = op.id;
+                    optReset.textContent = `${op.name} (${op.gmail})`;
+                    resetSelect.appendChild(optReset);
+                }
+
+                // Admin List Item with Username/Gmail, Password & Bill Access Toggle
+                const div = document.createElement("div");
+                div.className = "bg-slate-50 border border-slate-200 p-3 rounded-xl text-xs space-y-2";
+                div.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <p class="font-bold text-slate-900">${escapeHtml(op.name)} <span class="text-[10px] font-semibold text-indigo-700 bg-indigo-100 px-1.5 py-0.5 rounded">${escapeHtml(op.role)}</span></p>
+                            <p class="text-[11px] text-slate-600 mt-0.5"><i class="fa-solid fa-user-lock text-royal-700 mr-1"></i>ID: <strong>${escapeHtml(op.gmail)}</strong> | <span class="font-mono text-slate-500">Pass: ${escapeHtml(op.password)}</span></p>
+                        </div>
+                        ${op.gmail !== "mukeshdamor" ? `<button type="button" onclick="removeOperator('${op.id}')" class="text-red-500 hover:text-red-700 p-1" title="દૂર કરો"><i class="fa-solid fa-trash-can"></i></button>` : `<span class="text-[10px] bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-bold">Admin</span>`}
+                    </div>
+                    <div class="flex items-center justify-between pt-1.5 border-t border-slate-200/80">
+                        <span class="text-[11px] font-semibold ${op.canGenerateBill ? 'text-emerald-700' : 'text-red-600'}">
+                            ${op.canGenerateBill ? '✅ બિલ જનરેટ એક્સેસ: ચાલુ' : '⛔ બિલ જનરેટ એક્સેસ: બંધ'}
+                        </span>
+                        <button type="button" onclick="toggleOperatorBillAccess('${op.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${op.canGenerateBill ? 'bg-amber-100 text-amber-900 hover:bg-amber-200' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
+                            ${op.canGenerateBill ? 'એક્સેસ બંધ કરો' : 'એક્સેસ ચાલુ કરો'}
+                        </button>
+                    </div>
+                `;
+                listContainer.appendChild(div);
+            });
+        }
+        function populateAdminForm() {
+            document.getElementById("set-shop-name").value = appSettings.shopName || "";
+            document.getElementById("set-shop-address").value = appSettings.address || "";
+            document.getElementById("set-mobile-1").value = appSettings.mobile1 || "";
+            document.getElementById("set-mobile-2").value = appSettings.mobile2 || "";
+            document.getElementById("set-bank-name").value = appSettings.bankName || "";
+            document.getElementById("set-bank-ac").value = appSettings.bankAc || "";
+            document.getElementById("set-bank-ifsc").value = appSettings.bankIfsc || "";
+            document.getElementById("set-desc-1").value = appSettings.desc1 || "";
+            document.getElementById("set-desc-2").value = appSettings.desc2 || "";
+            document.getElementById("set-desc-3").value = appSettings.desc3 || "";
+            document.getElementById("set-footer-terms").value = appSettings.footerTerms || "";
+            document.getElementById("set-gsheet-url").value = appSettings.gsheetUrl || "";
+            document.getElementById("toggle-hide-header").checked = !!appSettings.hidePortalHeader;
+            document.getElementById("toggle-hide-footer").checked = !!appSettings.hidePortalFooter;
+        }
+
+        function applyPortalVisibility(saveChange = false) {
+            const hideHeader = document.getElementById("toggle-hide-header").checked;
+            const hideFooter = document.getElementById("toggle-hide-footer").checked;
+            const headerEl = document.getElementById("portal-header");
+            const footerEl = document.getElementById("portal-footer");
+            const floatingNav = document.getElementById("floating-restore-nav");
+
+            if (headerEl) headerEl.classList.toggle("hidden", hideHeader);
+            if (footerEl) footerEl.classList.toggle("hidden", hideFooter);
+            if (floatingNav) {
+                floatingNav.classList.toggle("hidden", !hideHeader);
+                floatingNav.classList.toggle("flex", hideHeader);
+            }
+
+            if (saveChange) {
+                appSettings.hidePortalHeader = hideHeader;
+                appSettings.hidePortalFooter = hideFooter;
+                persistAll();
+            }
+        }
+
+        function autoBackupGoogleSheetForGmail(isOnLogin = false) {
+            if (!currentUser || !currentUser.gmail) return;
+            const gmailSlug = currentUser.gmail.replace(/[^a-zA-Z0-9]/g, "_");
+            const backupKey = `kds_gsheet_autobackup_${gmailSlug}`;
+
+            const sheetRows = savedBills.map(formatBillForGSheetRow);
+            const gsheetPayload = {
+                ownerGmail: currentUser.gmail,
+                operatorName: currentUser.name,
+                lastSyncedAt: new Date().toISOString(),
+                totalBills: sheetRows.length,
+                rows: sheetRows
+            };
+
+            try {
+                localStorage.setItem(backupKey, JSON.stringify(gsheetPayload));
+            } catch (e) {}
+
+            if (isOnLogin) {
+                exportToExcel(true);
+            }
+        }
+
+        function exportToExcel(isAutoLoginBackup = false) {
+            const rows = savedBills.length
+                ? savedBills.map(formatBillForGSheetRow)
+                : [Object.fromEntries(GSHEET_COLUMNS.map(col => [col, ""]))];
+
+            const worksheet = XLSX.utils.json_to_sheet(rows, { header: GSHEET_COLUMNS });
+            worksheet["!cols"] = [
+                { wch: 14 }, { wch: 13 }, { wch: 24 }, { wch: 16 },
+                { wch: 20 }, { wch: 20 }, { wch: 42 }, { wch: 18 },
+                { wch: 18 }, { wch: 18 }, { wch: 15 }, { wch: 18 },
+                { wch: 26 }, { wch: 28 }
+            ];
+
+            const workbook = XLSX.utils.book_new();
+            const sheetLabel = currentUser ? currentUser.gmail.split("@")[0].slice(0, 25) : "Bills_Data";
+            XLSX.utils.book_append_sheet(workbook, worksheet, sheetLabel);
+
+            const gmailPrefix = currentUser ? currentUser.gmail.replace("@gmail.com", "") : "KDS_Invoice";
+            const today = new Date().toISOString().split("T")[0];
+            XLSX.writeFile(workbook, `${gmailPrefix}_KDS_GoogleSheet_${today}.xlsx`);
+
+            if (isAutoLoginBackup) {
+                showToast(`${currentUser.gmail} માટે Google Sheet બેકઅપ ફાઈલ ઓટોમેટિક બની ગઈ!`, "success");
+            } else {
+                showToast("Google Sheet / Excel (.xlsx) ફાઈલ ડાઉનલોડ થઈ ગઈ!", "success");
+            }
+        }
+
+        function togglePortalHeaderFromFloating() {
+            document.getElementById("toggle-hide-header").checked = false;
+            applyPortalVisibility(true);
+        }
+
+        function openAdminFromFloating() {
+            switchTab("admin");
+        }
+
+        function saveShopSettings(e) {
+            e.preventDefault();
+            appSettings.shopName = document.getElementById("set-shop-name").value.trim() || DEFAULT_SETTINGS.shopName;
+            appSettings.address = document.getElementById("set-shop-address").value.trim() || DEFAULT_SETTINGS.address;
+            appSettings.mobile1 = document.getElementById("set-mobile-1").value.trim();
+            appSettings.mobile2 = document.getElementById("set-mobile-2").value.trim();
+            appSettings.bankName = document.getElementById("set-bank-name").value.trim();
+            appSettings.bankAc = document.getElementById("set-bank-ac").value.trim();
+            appSettings.bankIfsc = document.getElementById("set-bank-ifsc").value.trim();
+            appSettings.desc1 = document.getElementById("set-desc-1").value.trim();
+            appSettings.desc2 = document.getElementById("set-desc-2").value.trim();
+            appSettings.desc3 = document.getElementById("set-desc-3").value.trim();
+            appSettings.footerTerms = document.getElementById("set-footer-terms").value.trim();
+
+            persistAll();
+            applyShopSettingsToInvoice();
+            showToast("એડમિન સેટિંગ્સ અને બિલનું લખાણ અપડેટ થઈ ગયું!", "success");
+        }
+
+        function resetShopSettingsDefault() {
+            openConfirmModal(
+                "ડિફોલ્ટ લખાણ",
+                "શું તમે બિલના બધા લખાણ અને બેંક વિગતોને મૂળ સ્થિતિમાં લાવવા માંગો છો?",
+                () => {
+                    appSettings = { ...DEFAULT_SETTINGS };
+                    persistAll();
+                    populateAdminForm();
+                    applyShopSettingsToInvoice();
+                    showToast("ડિફોલ્ટ લખાણ સેટ થઈ ગયું", "success");
+                }
+            );
+        }
+
+        function applyShopSettingsToInvoice() {
+            document.getElementById("nav-shop-name").textContent = appSettings.shopName;
+            document.getElementById("inv-shop-name").textContent = appSettings.shopName;
+            document.getElementById("inv-shop-address").innerHTML = `<i class="fa-solid fa-location-dot text-red-600 mr-1"></i>${escapeHtml(appSettings.address)}`;
+            document.getElementById("inv-mobile-1").textContent = appSettings.mobile1;
+            document.getElementById("inv-mobile-2").textContent = appSettings.mobile2;
+
+            document.getElementById("inv-bank-name").textContent = appSettings.bankName;
+            document.getElementById("inv-bank-ac").textContent = appSettings.bankAc;
+            document.getElementById("inv-bank-ifsc").textContent = appSettings.bankIfsc;
+
+            document.getElementById("inv-desc-1").innerHTML = `<strong class="text-royal-900">📸 ફોટોગ્રાફી & સ્ટુડિયો:</strong> ${escapeHtml(appSettings.desc1)}`;
+            document.getElementById("inv-desc-2").innerHTML = `<strong class="text-royal-900">💻 ઓનલાઇન/ઓફલાઇન & CSC કામ:</strong> ${escapeHtml(appSettings.desc2)}`;
+            document.getElementById("inv-desc-3").innerHTML = `<strong class="text-emerald-800">🎥 ભાડે મળતી વસ્તુઓ:</strong> ${escapeHtml(appSettings.desc3)}`;
+
+            document.getElementById("inv-footer-terms").innerHTML = escapeHtml(appSettings.footerTerms).replace(/\n/g, "<br>");
+            document.getElementById("inv-sign-shop").textContent = `ફોર, ${appSettings.shopName.split("એન્ડ")[0].trim()}`;
+        }
+
+        // ==========================================
+        // 9. GOOGLE SHEETS / EXCEL EXPORT & BACKUP
+        // ==========================================
+        const GSHEET_COLUMNS = [
+            "Bill No",
+            "Date",
+            "Customer Name",
+            "Customer Mobile",
+            "Customer Address",
+            "Event/Work Type",
+            "Items Details",
+            "Total Amount (₹)",
+            "Advance Paid (₹)",
+            "Balance Due (₹)",
+            "Payment Status",
+            "Payment Mode",
+            "Operator Name",
+            "Notes"
+        ];
+
+        function formatBillForGSheetRow(b) {
+            const isPaid = (Number(b.balance) || 0) <= 0;
+            const itemsSummary = (b.items || [])
+                .map(i => `${i.desc} (${i.qty || 1} x ₹${i.rate || 0})`)
+                .join(" | ");
+
+            return {
+                "Bill No": b.billNo || "",
+                "Date": b.date || "",
+                "Customer Name": b.custName || "",
+                "Customer Mobile": b.custMobile || "",
+                "Customer Address": b.custAddress || "",
+                "Event/Work Type": b.eventType || "",
+                "Items Details": itemsSummary,
+                "Total Amount (₹)": Number(b.grandTotal) || 0,
+                "Advance Paid (₹)": Number(b.advance) || 0,
+                "Balance Due (₹)": Number(b.balance) || 0,
+                "Payment Status": isPaid ? "Paid" : "Pending",
+                "Payment Mode": b.paymentMode || "રોકડ (Cash)",
+                "Operator Name": b.operator || "",
+                "Notes": b.notes || ""
+            };
+        }
+
+        function exportToExcel() {
+            const rows = savedBills.length
+                ? savedBills.map(formatBillForGSheetRow)
+                : [Object.fromEntries(GSHEET_COLUMNS.map(col => [col, ""]))];
+
+            const worksheet = XLSX.utils.json_to_sheet(rows, { header: GSHEET_COLUMNS });
+            worksheet["!cols"] = [
+                { wch: 14 }, { wch: 13 }, { wch: 24 }, { wch: 16 },
+                { wch: 20 }, { wch: 20 }, { wch: 42 }, { wch: 18 },
+                { wch: 18 }, { wch: 18 }, { wch: 15 }, { wch: 18 },
+                { wch: 22 }, { wch: 28 }
+            ];
+
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Bills_Data");
+
+            const today = new Date().toISOString().split("T")[0];
+            XLSX.writeFile(workbook, `Krishna_Digital_GoogleSheet_Backup_${today}.xlsx`);
+            showToast("Google Sheet / Excel (.xlsx) ફાઈલ ડાઉનલોડ થઈ ગઈ!", "success");
+        }
+
+        function downloadGSheetTemplate() {
+            const sampleRow = [{
+                "Bill No": "KDS-1001",
+                "Date": new Date().toISOString().split("T")[0],
+                "Customer Name": "પટેલ રમેશભાઈ (નમૂનો)",
+                "Customer Mobile": "9876543210",
+                "Customer Address": "મેઘરજ",
+                "Event/Work Type": "લગ્ન પ્રસંગ ફોટો-વિડિયો",
+                "Items Details": "લગ્ન પ્રસંગ ફોટોગ્રાફી અને વિડિયોગ્રાફી પેકેજ (1 x ₹15000)",
+                "Total Amount (₹)": 15000,
+                "Advance Paid (₹)": 5000,
+                "Balance Due (₹)": 10000,
+                "Payment Status": "Pending",
+                "Payment Mode": "રોકડ (Cash)",
+                "Operator Name": "જીતેન્દ્રભાઈ (Jitendrabhai)",
+                "Notes": "કરિશ્મા આલ્બમ સાથે"
+            }];
+
+            const worksheet = XLSX.utils.json_to_sheet(sampleRow, { header: GSHEET_COLUMNS });
+            worksheet["!cols"] = [
+                { wch: 14 }, { wch: 13 }, { wch: 24 }, { wch: 16 },
+                { wch: 20 }, { wch: 20 }, { wch: 42 }, { wch: 18 },
+                { wch: 18 }, { wch: 18 }, { wch: 15 }, { wch: 18 },
+                { wch: 22 }, { wch: 28 }
+            ];
+
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Bills_Template");
+            XLSX.writeFile(workbook, "Krishna_Digital_GoogleSheet_Template.xlsx");
+            showToast("Google Sheet નમૂના ટેમ્પલેટ ફાઈલ ડાઉનલોડ થઈ ગઈ!", "success");
+        }
+
+        function importFromExcelOrCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: "array" });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+                    if (!jsonRows.length) {
+                        showToast("ફાઈલમાં કોઈ ડેટા મળ્યો નથી!", "error");
+                        return;
+                    }
+
+                    const importedBills = jsonRows
+                        .filter(r => r["Customer Name"] || r["Bill No"])
+                        .map((r, idx) => {
+                            const grandTotal = parseFloat(r["Total Amount (₹)"] || r["Total Amount"] || 0) || 0;
+                            const advance = parseFloat(r["Advance Paid (₹)"] || r["Advance Paid"] || 0) || 0;
+                            const balance = r["Balance Due (₹)"] !== ""
+                                ? (parseFloat(r["Balance Due (₹)"]) || 0)
+                                : Math.max(0, grandTotal - advance);
+
+                            const rawItems = String(r["Items Details"] || "").trim();
+                            const parsedItems = rawItems
+                                ? rawItems.split("|").map((part, pIdx) => ({
+                                    id: Date.now() + idx + pIdx,
+                                    desc: part.trim(),
+                                    qty: 1,
+                                    rate: pIdx === 0 ? grandTotal : 0
+                                }))
+                                : [{ id: Date.now() + idx, desc: r["Event/Work Type"] || "સેવા", qty: 1, rate: grandTotal }];
+
+                            return {
+                                id: `imp_${Date.now()}_${idx}`,
+                                billNo: String(r["Bill No"] || `KDS-${1001 + savedBills.length + idx}`),
+                                date: String(r["Date"] || new Date().toISOString().split("T")[0]),
+                                custName: String(r["Customer Name"] || "ગ્રાહક"),
+                                custMobile: String(r["Customer Mobile"] || ""),
+                                custAddress: String(r["Customer Address"] || ""),
+                                eventType: String(r["Event/Work Type"] || ""),
+                                items: parsedItems,
+                                subtotal: grandTotal,
+                                discount: 0,
+                                grandTotal,
+                                advance,
+                                balance,
+                                paymentMode: String(r["Payment Mode"] || "રોકડ (Cash)"),
+                                operator: String(r["Operator Name"] || (operators[0] && operators[0].name) || ""),
+                                notes: String(r["Notes"] || ""),
+                                updatedAt: new Date().toISOString()
+                            };
+                        });
+
+                    if (!importedBills.length) {
+                        showToast("માન્ય બિલ કોલમ મળ્યા નથી!", "error");
+                        return;
+                    }
+
+                    openConfirmModal(
+                        "Google Sheet / Excel ડેટા ઇમ્પોર્ટ કરો",
+                        `આ ફાઈલમાંથી ${importedBills.length} બિલ મળ્યા છે. શું તમે તેને તમારા સેવ કરેલા બિલમાં ઉમેરવા માંગો છો?`,
+                        () => {
+                            savedBills = [...importedBills, ...savedBills];
+                            persistAll();
+                            renderBillsHistory();
+                            resetBillForm(false);
+                            showToast(`${importedBills.length} બિલ સફળતાપૂર્વક ઇમ્પોર્ટ થઈ ગયા!`, "success");
+                        }
+                    );
+                } catch (err) {
+                    console.error(err);
+                    showToast("Excel/CSV ફાઈલ વાંચવામાં ભૂલ આવી!", "error");
+                } finally {
+                    event.target.value = "";
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function exportToCSV() {
+            if (!savedBills.length) {
+                showToast("એક્સપોર્ટ કરવા માટે કોઈ સેવ કરેલા બિલ નથી!", "error");
+                return;
+            }
+
+            const csvRows = [GSHEET_COLUMNS.join(",")];
+
+            savedBills.forEach(b => {
+                const formatted = formatBillForGSheetRow(b);
+                const row = GSHEET_COLUMNS.map(col => {
+                    const val = formatted[col];
+                    return typeof val === "number" ? val : `"${String(val).replace(/"/g, '""')}"`;
+                });
+                csvRows.push(row.join(","));
+            });
+
+            // Add UTF-8 BOM for proper Gujarati characters in Excel/Google Sheets
+            const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Krishna_Digital_GoogleSheet_Bills_${new Date().toISOString().split("T")[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("CSV ફાઈલ ડાઉનલોડ થઈ ગઈ!", "success");
+        }
+
+        function saveGSheetUrl() {
+            appSettings.gsheetUrl = document.getElementById("set-gsheet-url").value.trim();
+            persistAll();
+            showToast("Google Sheet URL સેવ થઈ ગઈ!", "success");
+        }
+
+        async function pushBillToGoogleSheet(billObj) {
+            try {
+                const gsheetRow = formatBillForGSheetRow(billObj);
+                await fetch(appSettings.gsheetUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(gsheetRow)
+                });
+                showToast("Google Sheet માં ડેટા મોકલી દેવાયો!", "success");
+            } catch (e) {
+                console.error("GSheet sync failed:", e);
+            }
+        }
+
+        function downloadFullBackup() {
+            const backupPayload = {
+                app: "Krishna Digital Photo Studio & CSC Center",
+                exportedAt: new Date().toISOString(),
+                settings: appSettings,
+                operators: operators,
+                bills: savedBills
+            };
+
+            const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Krishna_Digital_Backup_${new Date().toISOString().split("T")[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("સંપૂર્ણ ડેટા બેકઅપ ફાઈલ ડાઉનલોડ થઈ ગઈ!", "success");
+        }
+
+        function restoreFullBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!data.bills || !Array.isArray(data.bills)) {
+                        throw new Error("Invalid backup file");
+                    }
+
+                    openConfirmModal(
+                        "બેકઅપ રિસ્ટોર કરો",
+                        `આ બેકઅપ ફાઈલમાં ${data.bills.length} બિલ છે. શું તમે વર્તમાન ડેટા પર આ બેકઅપ રિસ્ટોર કરવા માંગો છો?`,
+                        () => {
+                            if (data.settings) appSettings = { ...DEFAULT_SETTINGS, ...data.settings };
+                            if (data.operators && data.operators.length) operators = data.operators;
+                            savedBills = data.bills;
+
+                            persistAll();
+                            populateAdminForm();
+                            renderOperatorsUI();
+                            applyShopSettingsToInvoice();
+                            renderBillsHistory();
+                            resetBillForm(false);
+                            showToast("બેકઅપ સફળતાપૂર્વક રિસ્ટોર થઈ ગયું!", "success");
+                        }
+                    );
+                } catch (err) {
+                    showToast("અમાન્ય બેકઅપ ફાઈલ! કૃપા કરીને સાચી JSON ફાઈલ પસંદ કરો.", "error");
+                } finally {
+                    event.target.value = "";
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ==========================================
+        // 10. HELPER UTILITIES
+        // ==========================================
+        function formatMoney(val) {
+            const num = parseFloat(val) || 0;
+            return num.toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        }
+
+        function toGujaratiDigits(num) {
+            const gujDigits = ["૦", "૧", "૨", "૩", "૪", "૫", "૬", "૭", "૮", "૯"];
+            return String(num).replace(/\d/g, d => gujDigits[d]);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function numberToGujaratiWords(num) {
+            num = Math.round(Number(num) || 0);
+            if (num === 0) return "શૂન્ય રૂપિયા પૂરા";
+
+            const words0to99 = [
+                "", "એક", "બે", "ત્રણ", "ચાર", "પાંચ", "છ", "સાત", "આઠ", "નવ",
+                "દસ", "અગિયાર", "બાર", "તેર", "ચૌદ", "પંદર", "સોળ", "સત્તર", "અઢાર", "ઓગણીસ",
+                "વીસ", "એકવીસ", "બાવીસ", "ત્રેવીસ", "ચોવીસ", "પચ્ચીસ", "છવ્વીસ", "સત્તાવીસ", "અઠ્ઠાવીસ", "ઓગણત્રીસ",
+                "ત્રીસ", "એકત્રીસ", "બત્રીસ", "તેત્રીસ", "ચોત્રીસ", "પાંત્રીસ", "છત્રીસ", "સાડત્રીસ", "આડત્રીસ", "ઓગણચાલીસ",
+                "ચાલીસ", "એકતાલીસ", "બેતાલીસ", "તેતાલીસ", "ચુંમાલીસ", "પિસ્તાલીસ", "છેતાલીસ", "સુડતાલીસ", "અડતાલીસ", "ઓગણપચાસ",
+                "પચાસ", "એકાવન", "બાવન", "ત્રેપન", "ચોપન", "પંચાવન", "છપ્પન", "સત્તાવન", "અઠ્ઠાવન", "ઓગણસાઠ",
+                "સાઠ", "એકસઠ", "બાસઠ", "ત્રેસઠ", "ચોસઠ", "પાંસઠ", "છાસઠ", "સડસઠ", "અડસઠ", "ઓગણસિત્તેર",
+                "સિત્તેર", "એકોતેર", "બોતેર", "તોતેર", "ચુંમોતેર", "પંચોતેર", "છોતેર", "સિત્યોતેર", "ઇઠ્યોતેર", "ઓગણએંસી",
+                "એંસી", "એક્યાસી", "બ્યાસી", "ત્યાસી", "ચોર્યાસી", "પંચાસી", "છ્યાસી", "સિત્યાસી", "અઠ્યાસી", "નેવ્યાસી",
+                "નેવું", "એકાણું", "બાણું", "ત્રાણું", "ચોરાણું", "પંચાણું", "છન્નું", "સત્તાણું", "અઠ્ઠાણું", "નવ્વાણું"
+            ];
+
+            function twoDigitOrHundred(n) {
+                let parts = [];
+                if (n >= 100) {
+                    const hundreds = Math.floor(n / 100);
+                    parts.push(words0to99[hundreds] + " સો");
+                    n %= 100;
+                }
+                if (n > 0) {
+                    parts.push(words0to99[n]);
+                }
+                return parts.join(" ");
+            }
+
+            let resultParts = [];
+            if (num >= 10000000) {
+                const crore = Math.floor(num / 10000000);
+                resultParts.push(twoDigitOrHundred(crore) + " કરોડ");
+                num %= 10000000;
+            }
+            if (num >= 100000) {
+                const lakh = Math.floor(num / 100000);
+                resultParts.push(words0to99[lakh] + " લાખ");
+                num %= 100000;
+            }
+            if (num >= 1000) {
+                const thousand = Math.floor(num / 1000);
+                resultParts.push(words0to99[thousand] + " હજાર");
+                num %= 1000;
+            }
+            if (num > 0) {
+                resultParts.push(twoDigitOrHundred(num));
+            }
+
+            return `${resultParts.join(" ").trim()} રૂપિયા પૂરા`;
+        }
+
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+
+            const colors = {
+                success: "bg-emerald-800 text-white border-emerald-600",
+                error: "bg-red-700 text-white border-red-500",
+                info: "bg-royal-900 text-white border-indigo-600"
+            };
+            const icons = {
+                success: "fa-circle-check text-emerald-300",
+                error: "fa-circle-exclamation text-red-200",
+                info: "fa-circle-info text-amber-300"
+            };
+
+            toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border text-xs sm:text-sm font-semibold transition-all transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span>${escapeHtml(message)}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove("translate-y-2", "opacity-0");
+            });
+
+            setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-2");
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById("confirm-modal");
+            document.getElementById("confirm-title").textContent = title;
+            document.getElementById("confirm-message").textContent = message;
+
+            const okBtn = document.getElementById("confirm-ok-btn");
+            const cancelBtn = document.getElementById("confirm-cancel-btn");
+
+            const cleanup = () => {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            };
+
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+            cancelBtn.onclick = cleanup;
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+{
+  "entities": {
+    "ShopSettings": {
+      "title": "ShopSettings",
+      "description": "Shop profile, bank details, invoice descriptions, and portal display configuration.",
+      "type": "object",
+      "properties": {
+        "shopName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "mobile1": {
+          "type": "string",
+          "maxLength": 25
+        },
+        "mobile2": {
+          "type": "string",
+          "maxLength": 25
+        },
+        "bankHolderName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "bankName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "bankHolderName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "bankAc": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "bankIfsc": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "desc1": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "desc2": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "desc3": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "footerTerms": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "gsheetUrl": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "hidePortalHeader": {
+          "type": "boolean"
+        },
+        "hidePortalFooter": {
+          "type": "boolean"
+        },
+        "hideQuickServices": {
+          "type": "boolean"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "shopName",
+        "address",
+        "mobile1",
+        "mobile2",
+        "bankHolderName",
+        "bankName",
+        "bankAc",
+        "bankIfsc",
+        "desc1",
+        "desc2",
+        "desc3",
+        "footerTerms",
+        "gsheetUrl",
+        "hidePortalHeader",
+        "hidePortalFooter",
+        "hideQuickServices",
+        "updatedByUid",
+        "updatedAt"
+      ]
+    },
+    "AuthorizedOperator": {
+      "title": "AuthorizedOperator",
+      "description": "Gmail-authorized portal operators and their billing/admin permissions.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9._%+\\-]+@gmail\\.com$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "canGenerateBill": {
+          "type": "boolean"
+        },
+        "isAdmin": {
+          "type": "boolean"
+        },
+        "addedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "email",
+        "name",
+        "role",
+        "canGenerateBill",
+        "isAdmin",
+        "addedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InvoiceBill": {
+      "title": "InvoiceBill",
+      "description": "Customer invoice record with bounded line items and financial totals.",
+      "type": "object",
+      "properties": {
+        "billNo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "custName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "custMobile": {
+          "type": "string",
+          "maxLength": 25
+        },
+        "custAddress": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "eventType": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "operatorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "operatorEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "paymentMode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "discount": {
+          "type": "number"
+        },
+        "grandTotal": {
+          "type": "number"
+        },
+        "advance": {
+          "type": "number"
+        },
+        "balance": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["paid", "pending"]
+        },
+        "items": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "billNo",
+        "date",
+        "custName",
+        "custMobile",
+        "custAddress",
+        "eventType",
+        "notes",
+        "operatorName",
+        "operatorEmail",
+        "createdByUid",
+        "paymentMode",
+        "subtotal",
+        "discount",
+        "grandTotal",
+        "advance",
+        "balance",
+        "status",
+        "items",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ShopSettings" },
+      "description": "Global shop configuration document (settingId = 'shop')."
+    },
+    "/operators/{operatorId}": {
+      "schema": { "$ref": "#/entities/AuthorizedOperator" },
+      "description": "Authorized Gmail operators keyed by sanitized lowercase email doc ID."
+    },
+    "/bills/{billId}": {
+      "schema": { "$ref": "#/entities/InvoiceBill" },
+      "description": "Cloud-synced customer invoices created by authorized Gmail operators."
+    }
+  }
+}

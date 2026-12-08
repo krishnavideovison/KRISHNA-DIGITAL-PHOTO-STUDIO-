@@ -1,0 +1,6 @@
+{
+  "name": "KDS INVOICE",
+  "description": "KDS INVOICE — Krishna Digital Photo Studio & CSC Center live cloud billing portal and mobile PWA with Gmail access control.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

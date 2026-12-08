@@ -1,0 +1,249 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function callerEmailLower() {
+      return request.auth.token.email.lower();
+    }
+
+    function callerOperatorId() {
+      return callerEmailLower().replace('[^a-z0-9_\\-]', '_');
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && callerEmailLower() == 'krishnavideovison@gmail.com';
+    }
+
+    function hasOperatorDoc() {
+      return isVerifiedUser()
+        && exists(/databases/$(database)/documents/operators/$(callerOperatorId()));
+    }
+
+    function callerOperatorData() {
+      return get(/databases/$(database)/documents/operators/$(callerOperatorId())).data;
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (hasOperatorDoc()
+          && callerOperatorData().isAdmin == true
+          && callerOperatorData().canGenerateBill == true);
+    }
+
+    function isAuthorizedOperator() {
+      return isBootstrappedAdmin()
+        || (hasOperatorDoc()
+          && callerOperatorData().canGenerateBill == true);
+    }
+
+    // Validation Blueprints (synchronized with firebase-blueprint.json)
+    function isValidShopSettings(data) {
+      return data.keys().hasAll([
+        'shopName', 'address', 'mobile1', 'mobile2',
+        'bankName', 'bankHolderName', 'bankAc', 'bankIfsc',
+        'desc1', 'desc2', 'desc3', 'footerTerms',
+        'gsheetUrl', 'hidePortalHeader', 'hidePortalFooter', 'hideQuickServices',
+        'updatedByUid', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'shopName', 'address', 'mobile1', 'mobile2',
+        'bankName', 'bankHolderName', 'bankAc', 'bankIfsc',
+        'desc1', 'desc2', 'desc3', 'footerTerms',
+        'gsheetUrl', 'hidePortalHeader', 'hidePortalFooter', 'hideQuickServices',
+        'updatedByUid', 'updatedAt'
+      ])
+      && data.shopName is string && data.shopName.size() >= 1 && data.shopName.size() <= 140
+      && data.address is string && data.address.size() >= 1 && data.address.size() <= 240
+      && data.mobile1 is string && data.mobile1.size() <= 25
+      && data.mobile2 is string && data.mobile2.size() <= 25
+      && data.bankName is string && data.bankName.size() <= 80
+      && data.bankHolderName is string && data.bankHolderName.size() <= 100
+      && data.bankAc is string && data.bankAc.size() <= 40
+      && data.bankIfsc is string && data.bankIfsc.size() <= 20
+      && data.desc1 is string && data.desc1.size() <= 400
+      && data.desc2 is string && data.desc2.size() <= 400
+      && data.desc3 is string && data.desc3.size() <= 300
+      && data.footerTerms is string && data.footerTerms.size() <= 600
+      && data.gsheetUrl is string && data.gsheetUrl.size() <= 400
+      && data.hidePortalHeader is bool
+      && data.hidePortalFooter is bool
+      && data.hideQuickServices is bool
+      && data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidOperator(data) {
+      return data.keys().hasAll([
+        'email', 'name', 'role', 'canGenerateBill', 'isAdmin',
+        'addedByUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'email', 'name', 'role', 'canGenerateBill', 'isAdmin',
+        'addedByUid', 'createdAt', 'updatedAt'
+      ])
+      && data.email is string && data.email.size() >= 5 && data.email.size() <= 120
+      && data.email.matches('^[a-z0-9._%+\\-]+@gmail\\.com$')
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+      && data.role is string && data.role.size() >= 1 && data.role.size() <= 50
+      && data.canGenerateBill is bool
+      && data.isAdmin is bool
+      && data.addedByUid is string && data.addedByUid.size() >= 1 && data.addedByUid.size() <= 128
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidBillItem(item) {
+      return item is map
+        && item.keys().hasAll(['id', 'desc', 'qty', 'rate'])
+        && item.keys().hasOnly(['id', 'desc', 'qty', 'rate'])
+        && item.id is string && item.id.size() >= 1 && item.id.size() <= 64
+        && item.desc is string && item.desc.size() <= 240
+        && (item.qty is int || item.qty is float) && item.qty >= 0
+        && (item.rate is int || item.rate is float) && item.rate >= 0;
+    }
+
+    function isValidBill(data) {
+      return data.keys().hasAll([
+        'billNo', 'date', 'custName', 'custMobile', 'custAddress',
+        'eventType', 'notes', 'operatorName', 'operatorEmail',
+        'createdByUid', 'paymentMode', 'subtotal', 'discount',
+        'grandTotal', 'advance', 'balance', 'status', 'items',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'billNo', 'date', 'custName', 'custMobile', 'custAddress',
+        'eventType', 'notes', 'operatorName', 'operatorEmail',
+        'createdByUid', 'paymentMode', 'subtotal', 'discount',
+        'grandTotal', 'advance', 'balance', 'status', 'items',
+        'createdAt', 'updatedAt'
+      ])
+      && data.billNo is string && data.billNo.size() >= 1 && data.billNo.size() <= 40
+      && data.date is string && data.date.size() == 10 && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+      && data.custName is string && data.custName.size() >= 1 && data.custName.size() <= 120
+      && data.custMobile is string && data.custMobile.size() <= 25
+      && data.custAddress is string && data.custAddress.size() <= 200
+      && data.eventType is string && data.eventType.size() <= 120
+      && data.notes is string && data.notes.size() <= 500
+      && data.operatorName is string && data.operatorName.size() >= 1 && data.operatorName.size() <= 100
+      && data.operatorEmail is string && data.operatorEmail.size() >= 5 && data.operatorEmail.size() <= 120
+      && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128
+      && data.paymentMode is string && data.paymentMode.size() >= 1 && data.paymentMode.size() <= 40
+      && (data.subtotal is int || data.subtotal is float) && data.subtotal >= 0
+      && (data.discount is int || data.discount is float) && data.discount >= 0
+      && (data.grandTotal is int || data.grandTotal is float) && data.grandTotal >= 0
+      && (data.advance is int || data.advance is float) && data.advance >= 0
+      && (data.balance is int || data.balance is float) && data.balance >= 0
+      && data.status is string && data.status in ['paid', 'pending']
+      && data.items is list && data.items.size() >= 1 && data.items.size() <= 50
+      && isValidBillItem(data.items[0])
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Collection: settings (singleton doc 'shop')
+    match /settings/{settingId} {
+      allow get: if isVerifiedUser()
+        && isValidId(settingId)
+        && settingId == 'shop'
+        && isAuthorizedOperator();
+      allow list: if false;
+      allow create, update: if isVerifiedUser()
+        && isValidId(settingId)
+        && settingId == 'shop'
+        && isValidShopSettings(incoming())
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    // Collection: operators (PII isolated: non-admins can only get their own doc; list is admin-only)
+    match /operators/{operatorId} {
+      allow get: if isVerifiedUser()
+        && isValidId(operatorId)
+        && (operatorId == callerOperatorId() || isAdmin());
+      allow list: if isVerifiedUser() && isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(operatorId)
+        && isValidOperator(incoming())
+        && operatorId == incoming().email.lower().replace('[^a-z0-9_\\-]', '_')
+        && incoming().addedByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(operatorId)
+        && isValidOperator(incoming())
+        && incoming().email == existing().email
+        && incoming().addedByUid == existing().addedByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'role', 'canGenerateBill', 'isAdmin', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser()
+        && isValidId(operatorId)
+        && operatorId != 'krishnavideovison_gmail_com'
+        && isAdmin();
+    }
+
+    // Collection: bills
+    match /bills/{billId} {
+      allow get: if isVerifiedUser() && isValidId(billId) && isAuthorizedOperator();
+      allow list: if isVerifiedUser() && isAuthorizedOperator();
+      allow create: if isVerifiedUser()
+        && isValidId(billId)
+        && isValidBill(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().operatorEmail == callerEmailLower()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAuthorizedOperator();
+      allow update: if isVerifiedUser()
+        && isValidId(billId)
+        && isValidBill(incoming())
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'billNo', 'date', 'custName', 'custMobile', 'custAddress',
+          'eventType', 'notes', 'operatorName', 'operatorEmail',
+          'paymentMode', 'subtotal', 'discount', 'grandTotal',
+          'advance', 'balance', 'status', 'items', 'updatedAt'
+        ])
+        && isAuthorizedOperator();
+      allow delete: if isVerifiedUser()
+        && isValidId(billId)
+        && (isAdmin() || (isAuthorizedOperator() && existing().createdByUid == request.auth.uid));
+    }
+  }
+}
